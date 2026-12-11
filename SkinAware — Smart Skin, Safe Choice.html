@@ -1,0 +1,3291 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkinAware — Smart Skin, Safe Choice | Pemindai Komposisi & Verifikasi BPOM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Real Browser OCR Engine (Tesseract.js v5) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: ['class', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              teal: '#0F5058',
+              tealHover: '#0A3B41',
+              sage: '#78A878',
+              ivory: '#F8F8F2',
+              mint: '#E8F2E8',
+              ink: '#172A2C'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-page: #F8F8F2;
+      --bg-card: #FFFFFF;
+      --bg-mint: #E8F2E8;
+      --bg-subtle: #F2F6F1;
+      --border-color: #DCE5DC;
+      --text-primary: #172A2C;
+      --text-secondary: #4D6568;
+      --accent-teal: #0F5058;
+      --accent-sage: #78A878;
+      --card-shadow: 0 10px 30px -8px rgba(15, 80, 88, 0.08), 0 2px 6px -1px rgba(15, 80, 88, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0B1517;
+      --bg-card: #122124;
+      --bg-mint: #16292D;
+      --bg-subtle: #192E32;
+      --border-color: #254045;
+      --text-primary: #F1F6F5;
+      --text-secondary: #9CB2B5;
+      --accent-teal: #3BA3B0;
+      --accent-sage: #86B986;
+      --card-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .mint-surface {
+      background-color: var(--bg-mint);
+      border: 1px solid var(--border-color);
+    }
+
+    .subtle-surface {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .panel-animate {
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .ocr-pulse {
+      animation: pulseRing 1.8s ease-in-out infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Interactive Crop Canvas touch handling */
+    #crop-canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#0F5058] selection:text-white">
+
+  <!-- TOAST NOTIFICATION STACK -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"></div>
+
+  <!-- STICKY APPLICATION HEADER -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#F8F8F2]/95 dark:bg-[#0B1517]/95 border-b border-[#DCE5DC] dark:border-[#254045]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex items-center justify-between gap-3">
+
+        <!-- BRAND LOGO SVG + WORDMARK -->
+        <a href="#top" onclick="switchTab('tab-komposisi'); return false;" class="flex items-center gap-3 group focus:outline-none">
+          <svg class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 120 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo SkinAware">
+            <!-- Left Shield Half (Deep Teal #0F5058) -->
+            <path d="M60 8 L20 23 V56 C20 88 37 110 60 123" stroke="#0F5058" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Right Shield Half (Sage Green #78A878) -->
+            <path d="M60 8 L100 23 V56 C100 88 83 110 60 123" stroke="#78A878" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Center Water Droplet Outline (Deep Teal #0F5058) -->
+            <path d="M60 13 C45 35 33 52 33 68 C33 84 44.5 96 60 96 C75.5 96 87 84 87 68 C87 61 84.5 54 80 46" stroke="#0F5058" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Inner Water Crescent (#0F5058) -->
+            <path d="M45 55 C41 64 42 76 52 84" stroke="#0F5058" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Stylized Leaf on Right Half (#78A878) -->
+            <path d="M61 84 C61 61 72 46 90 43 C91 63 82 79 61 84 Z" stroke="#78A878" stroke-width="6.5" stroke-linejoin="round"/>
+            <!-- Leaf Stem & Vein (#0F5058) -->
+            <path d="M43 99 C56 97 69 85 77 62" stroke="#0F5058" stroke-width="5.5" stroke-linecap="round"/>
+          </svg>
+
+          <div class="flex flex-col">
+            <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-[#0F5058] dark:text-[#56C4D1] leading-none">
+              SkinAware
+            </span>
+            <span class="text-xs sm:text-[13px] font-semibold text-[#78A878] dark:text-[#86B986] mt-1">
+              Smart Skin, Safe Choice
+            </span>
+          </div>
+        </a>
+
+        <!-- HEADER RIGHT ACTIONS: SAVED SHELF BADGE & THEME TOGGLE -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            onclick="switchTab('tab-rak')"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl card-surface hover:border-[#0F5058] text-xs font-bold transition"
+            title="Lihat Rak Skincare Saya"
+          >
+            <svg class="w-4 h-4 text-[#0F5058] dark:text-[#86B986]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+            </svg>
+            <span class="hidden sm:inline">Rak Saya</span>
+            <span id="header-shelf-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E8F2E8] text-[#0F5058] dark:bg-[#254045] dark:text-[#86B986]">0</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="toggleTheme()"
+            class="p-2.5 rounded-xl card-surface hover:border-[#0F5058] transition"
+            aria-label="Ubah Tema Terang atau Gelap"
+            title="Ganti Light Mode / Dark Mode"
+          >
+            <svg id="icon-moon" class="w-4 h-4 text-[#0F5058]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+            <svg id="icon-sun" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 MAIN NAVIGATION TABS -->
+      <nav class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" aria-label="Menu Utama">
+        <button
+          type="button"
+          data-tab="tab-komposisi"
+          onclick="switchTab('tab-komposisi')"
+          class="nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-[#0F5058] text-white shadow-sm transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          Cek Komposisi
+        </button>
+
+        <button
+          type="button"
+          data-tab="tab-bpom"
+          onclick="switchTab('tab-bpom')"
+          class="nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap card-surface opacity-85 hover:opacity-100 transition"
+        >
+          <svg class="w-4 h-4 text-[#78A878]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          Cek Produk &amp; BPOM
+        </button>
+
+        <button
+          type="button"
+          data-tab="tab-nie"
+          onclick="switchTab('tab-nie')"
+          class="nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap card-surface opacity-85 hover:opacity-100 transition"
+        >
+          <svg class="w-4 h-4 text-[#0F5058] dark:text-[#56C4D1]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          Cek Kode NIE
+        </button>
+
+        <button
+          type="button"
+          data-tab="tab-rak"
+          onclick="switchTab('tab-rak')"
+          class="nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap card-surface opacity-85 hover:opacity-100 transition"
+        >
+          <svg class="w-4 h-4 text-[#DC2626]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          Rak &amp; Lapor BPOM
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: CEK KOMPOSISI (REAL CAMERA, CROP/ZOOM & HYBRID OCR ANALYZER)   -->
+    <!-- ===================================================================== -->
+    <section id="tab-komposisi" class="tab-section panel-animate space-y-6">
+
+      <!-- TOP HERO & CAPTURE LAUNCHER CARD -->
+      <div class="card-surface rounded-3xl overflow-hidden">
+        <div class="bg-gradient-to-r from-[#0F5058] via-[#13606A] to-[#2B6E5B] text-white px-5 sm:px-8 py-6">
+          <div class="max-w-3xl space-y-1.5">
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl lg:text-[28px] leading-tight">
+              Pemindai &amp; Analisis Komposisi Skincare (OCR)
+            </h1>
+            <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+              Foto langsung bagian <em>Ingredients</em> pada kemasan produk atau unggah foto dari galeri. Sistem akan membaca teks komposisi secara otomatis, mengoreksi ejaan pembacaan, serta memetakan fungsi, manfaat, dan catatan perhatian tiap bahan.
+            </p>
+          </div>
+        </div>
+
+        <!-- STEP 1: SOURCE SELECTION (CAMERA / GALLERY UPLOAD / MANUAL TEXT) -->
+        <div id="ocr-source-selector" class="p-5 sm:p-8 space-y-5">
+          <div
+            id="drop-zone"
+            ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)"
+            ondrop="handleFileDrop(event)"
+            class="rounded-3xl border-2 border-dashed border-[#78A878]/60 hover:border-[#0F5058] bg-[#E8F2E8]/45 dark:bg-[#16292D]/70 p-6 sm:p-8 text-center transition"
+          >
+            <div class="max-w-lg mx-auto space-y-4">
+              <div class="w-14 h-14 rounded-2xl bg-[#0F5058] text-white flex items-center justify-center mx-auto shadow-md">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </div>
+
+              <div class="space-y-1">
+                <h2 class="font-display font-bold text-base sm:text-lg">
+                  Pindai Label Ingredients Kemasan Skincare
+                </h2>
+                <p class="text-xs opacity-80 leading-relaxed">
+                  Arahkan kamera dengan pencahayaan cukup ke daftar komposisi di belakang kemasan, atau pilih foto tajam dari galeri perangkat Anda (JPG, PNG, WEBP).
+                </p>
+              </div>
+
+              <!-- Primary Action Buttons -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onclick="startLiveCamera()"
+                  class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#0F5058] hover:bg-[#0A3B41] text-white text-xs sm:text-sm font-extrabold shadow-md transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                  </svg>
+                  <span>Foto via Kamera</span>
+                </button>
+
+                <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl card-surface hover:border-[#0F5058] text-xs sm:text-sm font-extrabold transition">
+                  <svg class="w-4 h-4 text-[#78A878]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                  <span>Unggah Foto Galeri</span>
+                  <input id="gallery-file-input" type="file" accept="image/*" onchange="handleImageFileSelected(event)" class="hidden" />
+                </label>
+
+                <!-- Native Mobile Camera Fallback Input -->
+                <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl subtle-surface hover:border-[#0F5058] text-xs font-bold transition" title="Gunakan aplikasi kamera bawaan ponsel">
+                  <svg class="w-4 h-4 text-[#0F5058] dark:text-[#56C4D1]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                  </svg>
+                  <span>Kamera Bawaan HP</span>
+                  <input id="native-camera-input" type="file" accept="image/*" capture="environment" onchange="handleImageFileSelected(event)" class="hidden" />
+                </label>
+              </div>
+
+              <div class="pt-1">
+                <button
+                  type="button"
+                  onclick="toggleManualInciDrawer(true)"
+                  class="text-xs font-bold text-[#0F5058] dark:text-[#86B986] hover:underline"
+                >
+                  Atau masukkan daftar komposisi secara manual →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Camera Permission / Hardware Error Inline Alert -->
+          <div id="camera-error-box" class="hidden rounded-2xl p-4 bg-[#DC2626]/10 border border-[#DC2626]/35 text-xs space-y-2">
+            <div class="font-extrabold text-[#DC2626]" id="camera-error-title">Akses Kamera Tidak Tersedia</div>
+            <p id="camera-error-desc" class="opacity-90 leading-relaxed"></p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#0F5058] text-white font-bold">
+                Pilih Foto dari Galeri
+                <input type="file" accept="image/*" onchange="handleImageFileSelected(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="toggleManualInciDrawer(true)" class="px-3.5 py-2 rounded-xl card-surface font-bold">
+                Input Komposisi Manual
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 1B: LIVE CAMERA VIEWFINDER (SHOWN WHEN CAMERA ACTIVE) -->
+        <div id="live-camera-panel" class="hidden p-5 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold text-[#0F5058] dark:text-[#86B986]">Kamera Pemindai Aktif</span>
+              <p class="text-xs opacity-80">Posisikan daftar <em>Ingredients</em> di dalam bingkai panduan agar tulisan kecil terbaca tajam.</p>
+            </div>
+            <button
+              type="button"
+              onclick="stopLiveCamera()"
+              class="px-3.5 py-2 rounded-xl subtle-surface hover:border-[#DC2626] text-xs font-bold text-[#DC2626] transition"
+            >
+              Tutup Kamera
+            </button>
+          </div>
+
+          <!-- Video Viewport with Macro Guide Frame -->
+          <div class="relative rounded-3xl overflow-hidden bg-black aspect-[4/3] sm:aspect-[16/9] max-h-[460px] mx-auto flex items-center justify-center border border-[#254045]">
+            <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+
+            <!-- Focus Guide Overlay -->
+            <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-6 sm:p-10">
+              <div class="w-full h-full max-w-xl max-h-64 border-2 border-[#86EFAC] rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.42)] flex flex-col justify-between p-3">
+                <div class="flex justify-between text-[11px] font-bold text-white drop-shadow">
+                  <span>Area Teks Ingredients</span>
+                  <span>Pastikan Tidak Silau / Buram</span>
+                </div>
+                <div class="text-center text-[11px] text-white/85 drop-shadow">
+                  Sejajarkan tulisan komposisi di dalam kotak ini
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Camera Controls: Switch Camera, Torch, Capture Photo -->
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onclick="switchCameraFacingMode()"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl card-surface hover:border-[#0F5058] text-xs font-bold transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span>Ganti Kamera</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-toggle-torch"
+              onclick="toggleCameraTorch()"
+              class="hidden inline-flex items-center gap-2 px-4 py-3 rounded-xl card-surface hover:border-[#0F5058] text-xs font-bold transition"
+            >
+              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+              <span id="torch-label">Nyalakan Lampu Kilat</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="capturePhotoFromCamera()"
+              class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-[#0F5058] hover:bg-[#0A3B41] text-white text-xs sm:text-sm font-extrabold shadow-lg transition transform active:scale-95"
+            >
+              <span class="w-3.5 h-3.5 rounded-full bg-white inline-block"></span>
+              <span>Ambil Foto Kemasan</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: INTERACTIVE CROP, ZOOM, ROTATE & SMALL-TEXT ENHANCEMENT STUDIO -->
+        <div id="crop-studio-panel" class="hidden p-5 sm:p-8 space-y-5 border-t border-[#DCE5DC] dark:border-[#254045]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#78A878]">Persiapan Pembacaan OCR</span>
+              <h2 class="font-display font-bold text-lg sm:text-xl">Potong &amp; Perbesar Area Teks Ingredients</h2>
+              <p class="text-xs opacity-80 mt-0.5">
+                Tarik sudut atau geser kotak seleksi tepat pada bagian daftar komposisi agar pembacaan OCR maksimal meski ukuran huruf kemasan kecil.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="resetToSourceSelector()"
+                class="px-3.5 py-2 rounded-xl subtle-surface hover:border-[#0F5058] text-xs font-bold transition"
+              >
+                Ganti / Foto Ulang
+              </button>
+            </div>
+          </div>
+
+          <!-- Crop & Zoom Toolbar -->
+          <div class="subtle-surface rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="rotateWorkspaceImage(90)"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl card-surface hover:border-[#0F5058] font-bold transition"
+                title="Putar gambar 90 derajat searah jarum jam"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9"/>
+                </svg>
+                <span>Putar 90°</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="resetCropSelection()"
+                class="px-3 py-2 rounded-xl card-surface hover:border-[#0F5058] font-bold transition"
+              >
+                Reset Area Potong
+              </button>
+            </div>
+
+            <!-- Zoom Control for inspecting tiny packaging text -->
+            <div class="flex items-center gap-2">
+              <label for="zoom-slider" class="font-bold whitespace-nowrap">Perbesar Tampilan:</label>
+              <input
+                id="zoom-slider"
+                type="range"
+                min="1"
+                max="2.5"
+                step="0.1"
+                value="1"
+                oninput="updateCanvasZoom(this.value)"
+                class="w-24 sm:w-32 accent-[#0F5058]"
+              />
+              <span id="zoom-value-label" class="font-mono font-bold w-10 text-right">1.0x</span>
+            </div>
+
+            <!-- Small Text Image Sharpening Toggle -->
+            <label class="inline-flex items-center gap-2 cursor-pointer font-bold">
+              <input
+                id="enhance-small-text-toggle"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded accent-[#0F5058]"
+              />
+              <span>Perjelas Teks Kecil (Kontras &amp; Tajam 2x)</span>
+            </label>
+          </div>
+
+          <!-- Interactive HTML5 Canvas Viewport -->
+          <div class="relative rounded-2xl overflow-auto bg-[#0E1B1D] border border-[#254045] max-h-[480px] flex items-center justify-center p-2">
+            <canvas id="crop-canvas" class="max-w-full rounded-lg cursor-crosshair"></canvas>
+          </div>
+
+          <!-- Primary Run OCR CTA -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+            <p class="text-xs opacity-75">
+              Tips: Potong bagian judul merek atau gambar dekorasi agar mesin OCR hanya membaca daftar komposisi.
+            </p>
+            <button
+              type="button"
+              onclick="executeRealOcrPipeline()"
+              class="px-6 py-4 rounded-2xl bg-[#0F5058] hover:bg-[#0A3B41] text-white font-display font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2 shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+              </svg>
+              <span>Baca &amp; Analisis Komposisi Sekarang</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: PROFESSIONAL MULTI-STAGE OCR LOADING STATE -->
+        <div id="ocr-loading-panel" class="hidden p-8 sm:p-12 text-center space-y-5 border-t border-[#DCE5DC] dark:border-[#254045]">
+          <div class="w-16 h-16 rounded-3xl bg-[#0F5058] text-white flex items-center justify-center mx-auto shadow-lg ocr-pulse">
+            <svg class="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+              <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+          </div>
+
+          <div class="space-y-1.5 max-w-md mx-auto">
+            <h3 id="ocr-loading-title" class="font-display font-extrabold text-lg sm:text-xl text-[#0F5058] dark:text-[#56C4D1]">
+              Membaca komposisi produk...
+            </h3>
+            <p id="ocr-loading-subtitle" class="text-xs opacity-80">
+              Mengekstrak karakter teks dari area kemasan yang dipilih.
+            </p>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="max-w-md mx-auto space-y-1.5">
+            <div class="w-full h-2.5 rounded-full subtle-surface overflow-hidden">
+              <div id="ocr-progress-bar" class="h-full bg-[#0F5058] rounded-full transition-all duration-300" style="width: 15%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-mono opacity-75">
+              <span id="ocr-stage-badge">Tahap 1/3 · Ekstraksi Teks</span>
+              <span id="ocr-progress-pct">15%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3B: UNREADABLE IMAGE / OCR FAILURE RECOVERY PANEL -->
+        <div id="ocr-unreadable-panel" class="hidden p-6 sm:p-8 border-t border-[#DCE5DC] dark:border-[#254045]">
+          <div class="rounded-3xl p-5 sm:p-6 bg-amber-500/10 border border-amber-500/40 space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 font-extrabold text-lg">
+                !
+              </div>
+              <div class="space-y-1">
+                <h3 class="font-display font-bold text-base sm:text-lg text-amber-900 dark:text-amber-200">
+                  Tulisan Komposisi Belum Berhasil Terdeteksi
+                </h3>
+                <p id="ocr-unreadable-reason" class="text-xs opacity-90 leading-relaxed">
+                  Sistem OCR tidak menemukan teks daftar ingredients yang jelas pada gambar. Hal ini biasanya terjadi karena tulisan terlalu kecil, foto kurang fokus/buram, atau terdapat pantulan cahaya pada kemasan mengilap.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button
+                type="button"
+                onclick="retryCapturePhoto()"
+                class="px-4 py-2.5 rounded-xl bg-[#0F5058] hover:bg-[#0A3B41] text-white text-xs font-extrabold transition"
+              >
+                Ambil Foto Ulang
+              </button>
+              <button
+                type="button"
+                id="btn-retry-crop"
+                onclick="returnToCropStudio()"
+                class="px-4 py-2.5 rounded-xl card-surface hover:border-[#0F5058] text-xs font-extrabold transition"
+              >
+                Potong &amp; Perbesar Bagian Ingredients
+              </button>
+              <button
+                type="button"
+                onclick="toggleManualInciDrawer(true)"
+                class="px-4 py-2.5 rounded-xl subtle-surface hover:border-[#0F5058] text-xs font-extrabold transition"
+              >
+                Masukkan Komposisi Secara Manual
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANUAL / EDITABLE OCR TEXT INPUT DRAWER -->
+      <div id="manual-inci-card" class="hidden card-surface rounded-3xl p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="ocr-engine-source-tag" class="text-[11px] font-bold uppercase tracking-wider text-[#78A878]">
+              Input Daftar Komposisi (Ingredients)
+            </span>
+            <h2 class="font-display font-bold text-lg mt-0.5">Teks Komposisi Terbaca / Input Manual</h2>
+            <p class="text-xs opacity-80">
+              Periksa teks di bawah ini. Jika ada huruf dari kemasan yang terpotong, Anda dapat mengeditnya secara langsung lalu menekan tombol analisis.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="clearInciWorkspace()"
+            class="text-xs font-semibold opacity-70 hover:opacity-100 underline"
+          >
+            Bersihkan
+          </button>
+        </div>
+
+        <textarea
+          id="inci-text-editor"
+          rows="4"
+          placeholder="Ketik atau tempel daftar ingredients dari kemasan produk (pisahkan setiap bahan dengan tanda koma)..."
+          class="w-full p-4 rounded-2xl subtle-surface font-mono text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0F5058]"
+        ></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[200px] max-w-md">
+            <input
+              id="analyzed-product-name-input"
+              type="text"
+              placeholder="Nama produk (opsional, untuk disimpan ke Rak Saya)..."
+              class="w-full px-4 py-2.5 rounded-xl subtle-surface text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#0F5058]"
+            />
+          </div>
+
+          <button
+            type="button"
+            onclick="runIngredientDatabaseAnalysis(document.getElementById('inci-text-editor').value, 'Input / Koreksi Pengguna')"
+            class="px-5 py-3 rounded-xl bg-[#0F5058] hover:bg-[#0A3B41] text-white text-xs sm:text-sm font-extrabold shadow-sm transition"
+          >
+            Analisis Daftar Komposisi
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: COMPLETE STRUCTURED INGREDIENT ANALYSIS RESULTS -->
+      <div id="inci-results-wrapper" class="hidden space-y-6">
+
+        <!-- 1. KESIMPULAN PRODUK & INDIKATOR VISUAL -->
+        <div id="product-conclusion-card" class="card-surface rounded-3xl p-5 sm:p-7 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#DCE5DC] dark:border-[#254045]">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="conclusion-status-badge" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#15803D] text-white">
+                Teridentifikasi Baik
+              </span>
+              <span id="conclusion-count-badge" class="px-3 py-1 rounded-xl text-xs font-mono font-bold subtle-surface">
+                0 Bahan Terdeteksi
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onclick="saveAnalyzedInciProductToShelf()"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F5058] hover:bg-[#0A3B41] text-white text-xs font-bold shadow-sm transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+              </svg>
+              <span>Simpan Hasil ke Rak Saya</span>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <h2 class="font-display font-bold text-lg sm:text-xl">Kesimpulan Karakteristik Formulasi Produk</h2>
+            <p id="product-conclusion-summary" class="text-xs sm:text-sm leading-relaxed opacity-90"></p>
+            <p class="text-[11px] opacity-75 italic pt-1">
+              Catatan objektivitas: Analisis ini didasarkan pada literatur fungsi kosmetik dari bahan yang terbaca. Respons kulit setiap individu berbeda—lakukan uji tempel (<em>patch test</em>) terlebih dahulu sebelum pemakaian rutin.
+            </p>
+          </div>
+
+          <!-- Quick Statistical Pills -->
+          <div id="conclusion-metrics-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
+        </div>
+
+        <!-- 2. PERHATIAN & POTENSI INTERAKSI BAHAN -->
+        <div id="attention-interaction-card" class="card-surface rounded-3xl p-5 sm:p-7 space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#D97706]">Catatan Keamanan &amp; Formulasi</span>
+            <h2 class="font-display font-bold text-lg sm:text-xl mt-0.5">Perhatian Khusus &amp; Potensi Interaksi Bahan</h2>
+          </div>
+
+          <!-- Intra-Product Active Interactions -->
+          <div id="intra-interaction-box" class="space-y-2.5"></div>
+
+          <!-- Attention Ingredients List -->
+          <div id="attention-ingredients-box" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 3. KATEGORI INGREDIENTS & DAFTAR DETAIL TIAP BAHAN -->
+        <div class="card-surface rounded-3xl p-5 sm:p-7 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#78A878]">Rincian Komposisi</span>
+              <h2 class="font-display font-bold text-lg sm:text-xl mt-0.5">Kategori &amp; Detail Setiap Ingredient</h2>
+            </div>
+          </div>
+
+          <!-- Interactive Category Filter Chips -->
+          <div id="category-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- Detailed Ingredient Cards -->
+          <div id="detailed-ingredients-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: CEK PRODUK & BPOM (KONEKTOR SHOPEE & MARKETPLACE KE CEKBPOM)   -->
+    <!-- ===================================================================== -->
+    <section id="tab-bpom" class="tab-section hidden panel-animate space-y-6">
+
+      <!-- HERO MARKETPLACE-TO-BPOM CONNECTOR CARD -->
+      <div class="card-surface rounded-3xl overflow-hidden">
+        <div class="bg-gradient-to-r from-[#0F5058] via-[#13606A] to-[#2B6E5B] text-white px-5 sm:px-8 py-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-2xl">
+              <h2 class="font-display font-extrabold text-xl sm:text-2xl leading-tight">
+                Verifikasi Link Shopee, Tokopedia &amp; TikTok Shop ke CekBPOM
+              </h2>
+              <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                Tempel tautan produk atau teks <em>Share</em> dari marketplace, atau ketik nama produk dan Nomor Izin Edar (NIE) BPOM untuk mengaudit klaim produk serta menghubungkannya langsung ke portal resmi <strong>cekbpom.pom.go.id</strong>.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <span class="px-3 py-1.5 rounded-xl bg-[#EE4D2D] text-white text-xs font-bold shadow-sm">Shopee</span>
+              <span class="px-3 py-1.5 rounded-xl bg-[#03AC0E] text-white text-xs font-bold shadow-sm">Tokopedia</span>
+              <span class="px-3 py-1.5 rounded-xl bg-black/80 text-white text-xs font-bold border border-white/20 shadow-sm">TikTok Shop</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean User Input Workspace -->
+        <div class="p-5 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="marketplace-link-input" class="text-xs sm:text-sm font-bold text-[#0F5058] dark:text-[#56C4D1]">
+              Tempel Link Produk / Teks Share / Nama Produk / Nomor NIE BPOM
+            </label>
+            <button
+              type="button"
+              onclick="clearMarketplaceInput()"
+              class="text-xs font-semibold opacity-70 hover:opacity-100 underline"
+            >
+              Bersihkan
+            </button>
+          </div>
+
+          <textarea
+            id="marketplace-link-input"
+            rows="3"
+            oninput="parseMarketplaceInput(this.value)"
+            placeholder="Tempel tautan dari Shopee (shopee.co.id / id.shp.ee / shp.ee), Tokopedia, TikTok Shop, atau ketik nama produk / Nomor NIE BPOM..."
+            class="w-full p-4 rounded-2xl subtle-surface text-xs sm:text-sm font-medium leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0F5058] transition"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick="pasteFromClipboardToMarketplace()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F5058] hover:bg-[#0A3B41] text-white text-xs sm:text-sm font-bold shadow-sm transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+              <span>Tempel dari Clipboard</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="parseMarketplaceInput(document.getElementById('marketplace-link-input').value, true)"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl mint-surface hover:border-[#0F5058] text-[#0F5058] dark:text-[#86B986] text-xs sm:text-sm font-bold transition"
+            >
+              Analisis Tautan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPTY STATE GUIDANCE (SHOWN BEFORE USER ENTERS A LINK) -->
+      <div id="marketplace-empty-state" class="card-surface rounded-3xl p-6 sm:p-8 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl mint-surface text-[#0F5058] dark:text-[#86B986] flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-base sm:text-lg">Siap Memeriksa Tautan Produk Anda</h3>
+        <p class="text-xs sm:text-sm opacity-80 max-w-xl mx-auto leading-relaxed">
+          Salin tautan produk dari aplikasi Shopee, Tokopedia, atau TikTok Shop lalu tempel pada kolom di atas. Sistem akan mengekstrak nama produk, mendeteksi Nomor NIE BPOM jika tercantum, memeriksa indikasi klaim berlebih atau obat racikan ilegal, dan menyalin kata kunci siap tempel ke <strong>cekbpom.pom.go.id</strong>.
+        </p>
+      </div>
+
+      <!-- DYNAMIC PARSED RESULT PANEL (SHOWN ONCE USER ENTERS LINK / QUERY) -->
+      <div id="marketplace-result-panel" class="hidden card-surface rounded-3xl p-5 sm:p-8 space-y-6 panel-animate">
+
+        <!-- Metadata Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DCE5DC] dark:border-[#254045]">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="mp-platform-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-[#0F5058] text-white"></span>
+            <span id="mp-id-badge" class="px-3 py-1 rounded-xl text-xs font-mono font-semibold subtle-surface"></span>
+          </div>
+          <span id="mp-nie-badge" class="px-3 py-1 rounded-xl text-xs font-mono font-bold bg-[#E8F2E8] text-[#0F5058] dark:bg-[#254045] dark:text-[#56C4D1]"></span>
+        </div>
+
+        <!-- Shortlink Manual Title Helper (only shown for short URLs lacking product name) -->
+        <div id="mp-shortlink-helper" class="hidden rounded-2xl p-4 bg-amber-500/10 border border-amber-500/35 space-y-2.5 text-xs">
+          <div class="font-bold text-amber-900 dark:text-amber-200">
+            Short Link Terdeteksi — Lengkapi Nama Produk atau Nomor NIE
+          </div>
+          <p class="opacity-90 leading-relaxed">
+            Tautan pendek seperti <code class="font-mono font-bold">id.shp.ee</code> atau <code class="font-mono font-bold">vt.tiktok.com</code> tidak menyimpan judul produk di dalam alamat link-nya. Ketik nama produk atau nomor NIE dari halaman tersebut di bawah ini:
+          </p>
+          <input
+            id="mp-shortlink-title-input"
+            type="text"
+            oninput="updateMarketplaceShortlinkTitle(this.value)"
+            placeholder="Ketik nama produk atau nomor NIE BPOM..."
+            class="w-full px-4 py-2.5 rounded-xl card-surface font-semibold focus:outline-none focus:ring-2 focus:ring-[#0F5058]"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left 7 Cols: Clean Keyword & Direct CekBPOM Connection -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="mint-surface rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="mp-clean-keyword" class="text-xs font-extrabold uppercase tracking-wider text-[#0F5058] dark:text-[#86B986]">
+                  Kata Kunci Pencarian CekBPOM
+                </label>
+
+                <div id="mp-keyword-toggle" class="hidden flex items-center gap-1.5 text-[11px] font-bold">
+                  <button type="button" id="mp-btn-nie" onclick="setMarketplaceKeywordMode('nie')" class="px-2.5 py-1 rounded-lg bg-[#0F5058] text-white transition">
+                    Pakai Nomor NIE
+                  </button>
+                  <button type="button" id="mp-btn-name" onclick="setMarketplaceKeywordMode('name')" class="px-2.5 py-1 rounded-lg card-surface transition">
+                    Pakai Nama Produk
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <input
+                  id="mp-clean-keyword"
+                  type="text"
+                  class="flex-1 px-4 py-3 rounded-xl card-surface font-mono text-sm font-bold text-[#0F5058] dark:text-[#56C4D1] focus:outline-none focus:ring-2 focus:ring-[#0F5058]"
+                />
+                <button
+                  type="button"
+                  onclick="copyMarketplaceKeyword()"
+                  class="px-4 py-3 rounded-xl card-surface hover:border-[#0F5058] text-xs font-bold shrink-0 transition"
+                >
+                  Salin
+                </button>
+              </div>
+
+              <div id="mp-clean-subtitle" class="text-xs opacity-85"></div>
+            </div>
+
+            <div class="space-y-3">
+              <button
+                type="button"
+                onclick="connectToOfficialCekBpom()"
+                class="w-full py-4 px-5 rounded-2xl bg-[#0F5058] hover:bg-[#0A3B41] text-white font-display font-extrabold text-sm sm:text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2.5"
+              >
+                <span>Cek Langsung di Website Resmi BPOM (cekbpom.pom.go.id)</span>
+                <span class="text-lg leading-none">↗</span>
+              </button>
+
+              <div id="mp-cekbpom-guide" class="hidden rounded-2xl p-4 bg-[#E8F2E8] dark:bg-[#16292D] border border-[#78A878] text-xs space-y-1">
+                <div class="font-bold text-[#0F5058] dark:text-[#86B986]">
+                  ✓ Kata kunci sudah disalin ke clipboard!
+                </div>
+                <p class="opacity-90 leading-relaxed">
+                  Pada tab <strong>cekbpom.pom.go.id</strong> yang terbuka, pilih kategori pencarian (<em>Nomor Registrasi</em> atau <em>Nama Produk</em>), lalu tempel (<strong>Ctrl+V / Paste</strong>) pada kolom pencarian BPOM.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onclick="openMarketplaceTarget()"
+                  class="py-3 px-4 rounded-xl bg-[#EE4D2D]/10 hover:bg-[#EE4D2D]/15 text-[#EE4D2D] border border-[#EE4D2D]/30 text-xs font-extrabold transition"
+                >
+                  <span id="mp-open-store-label">Buka Tautan Produk ↗</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="saveMarketplaceProductToShelf()"
+                  class="py-3 px-4 rounded-xl card-surface hover:border-[#78A878] text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
+                >
+                  <svg class="w-4 h-4 text-[#78A878]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                  </svg>
+                  <span>Simpan ke Rak Saya</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 5 Cols: Claim & Safety Audit -->
+          <div class="lg:col-span-5 space-y-4">
+            <div id="mp-audit-card" class="rounded-2xl p-5 border space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span id="mp-audit-pill" class="px-3 py-1 rounded-full text-xs font-extrabold text-white"></span>
+                <span class="text-[11px] font-bold opacity-75">Audit Klaim &amp; Regulasi</span>
+              </div>
+              <h3 id="mp-audit-title" class="font-display font-bold text-base"></h3>
+              <p id="mp-audit-desc" class="text-xs leading-relaxed opacity-90"></p>
+              <div id="mp-audit-flags" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <div class="subtle-surface rounded-2xl p-4 space-y-2 text-xs">
+              <div class="font-bold text-[#0F5058] dark:text-[#86B986]">Panduan Verifikasi Konsumen:</div>
+              <ul class="space-y-1.5 opacity-90">
+                <li>1. Cocokkan nama produk dan nama perusahaan pendaftar di situs <strong>CekBPOM</strong> dengan label kemasan.</li>
+                <li>2. Pastikan nomor izin edar kosmetik berawalan <strong>NA / NB / NC / ND / NE</strong> diikuti 11 digit angka.</li>
+                <li>3. Hindari membeli obat racikan berstiker <strong>Etiket Biru</strong> yang dijual bebas tanpa resep apotek.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CEK KODE NIE & PANDUAN REGULASI BPOM                           -->
+    <!-- ===================================================================== -->
+    <section id="tab-nie" class="tab-section hidden panel-animate space-y-6">
+
+      <!-- INTERACTIVE NIE DECODER CALCULATOR (STARTS CLEAN) -->
+      <div class="card-surface rounded-3xl p-5 sm:p-8 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#78A878]">Dekoder Struktur Izin Edar</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl mt-0.5">Bedah Kode Nomor Izin Edar (NIE) BPOM</h2>
+            <p class="text-xs sm:text-sm opacity-80 mt-1">
+              Masukkan kode BPOM yang tercantum pada kemasan produk untuk memeriksa validitas format, asal wilayah produksi, tahun terbit, kategori sediaan, dan mengeceknya di CekBPOM.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="verifyNieFromDecoder()"
+            class="px-5 py-3 rounded-2xl bg-[#0F5058] hover:bg-[#0A3B41] text-white text-xs sm:text-sm font-bold shadow-sm shrink-0 transition"
+          >
+            Cek Kode di CekBPOM ↗
+          </button>
+        </div>
+
+        <div class="max-w-xl">
+          <input
+            id="nie-decoder-field"
+            type="text"
+            maxlength="16"
+            oninput="decodeNieStructure(this.value)"
+            placeholder="Ketik Nomor NIE kemasan (format: 2 huruf + 11 digit angka, misal NA1823...)"
+            class="w-full px-5 py-4 rounded-2xl subtle-surface font-mono text-base sm:text-lg font-extrabold uppercase tracking-wider text-[#0F5058] dark:text-[#56C4D1] focus:outline-none focus:ring-2 focus:ring-[#0F5058]"
+          />
+        </div>
+
+        <div id="nie-decoder-status" class="rounded-2xl p-4 subtle-surface text-xs opacity-85">
+          Masukkan kode izin edar yang tertera pada kemasan untuk melihat rincian tiap segmen angkanya.
+        </div>
+
+        <div id="nie-segments-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- REGULATORY GUIDE: KOSMETIK BPOM VS OBAT RACIKAN ETIKET BIRU -->
+      <div class="card-surface rounded-3xl p-5 sm:p-8 space-y-6">
+        <div class="space-y-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#DC2626]">Edukasi Perlindungan Konsumen</span>
+          <h2 class="font-display font-bold text-xl sm:text-2xl">
+            Kosmetik Legal Notifikasi BPOM vs Obat Racikan Etiket Biru
+          </h2>
+          <p class="text-xs sm:text-sm opacity-80 leading-relaxed max-w-3xl">
+            Berdasarkan peraturan BPOM RI, sediaan berlabel <strong>Etiket Biru</strong> merupakan obat racikan yang hanya boleh diserahkan langsung oleh apoteker di apotek berdasarkan resep dokter untuk pasien tertentu—tidak boleh diproduksi massal maupun dijual bebas di e-commerce.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- LEGAL BPOM -->
+          <div class="rounded-3xl p-5 sm:p-6 bg-[#15803D]/10 border-2 border-[#15803D]/30 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#15803D] text-white">
+                ✓ KOSMETIK BERIZIN EDAR BPOM
+              </span>
+              <span class="font-mono text-xs font-bold text-[#15803D]">Notifikasi NA</span>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-[#122124] p-4 flex items-center gap-4 border border-[#15803D]/20">
+              <svg class="w-16 h-16 shrink-0" viewBox="0 0 80 80" fill="none">
+                <rect x="18" y="12" width="44" height="56" rx="8" fill="#E8F2E8" stroke="#0F5058" stroke-width="3"/>
+                <rect x="26" y="6" width="28" height="8" rx="3" fill="#0F5058"/>
+                <rect x="24" y="24" width="32" height="10" rx="2" fill="#78A878"/>
+                <text x="40" y="31" text-anchor="middle" fill="white" font-size="6.5" font-weight="bold" font-family="monospace">BPOM NA</text>
+                <line x1="25" y1="42" x2="55" y2="42" stroke="#0F5058" stroke-width="2" stroke-linecap="round"/>
+                <line x1="25" y1="49" x2="48" y2="49" stroke="#0F5058" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="54" cy="56" r="8" fill="#15803D"/>
+                <path d="M50.5 56L53 58.5L57.5 53.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="text-xs space-y-1">
+                <div class="font-bold text-sm">Penandaan Kemasan Resmi</div>
+                <p class="opacity-80">Memiliki kode <strong>NA / NB / NC / ND / NE + 11 digit</strong>, daftar komposisi lengkap, penanggung jawab produk, dan tanggal kedaluwarsa.</p>
+              </div>
+            </div>
+
+            <ul class="space-y-2 text-xs">
+              <li class="flex items-start gap-2"><span class="text-[#15803D] font-bold">✓</span><span>Data produk dapat diverifikasi langsung di portal <strong>cekbpom.pom.go.id</strong>.</span></li>
+              <li class="flex items-start gap-2"><span class="text-[#15803D] font-bold">✓</span><span>Tidak mengandung obat keras maupun logam berat yang dilarang BPOM.</span></li>
+              <li class="flex items-start gap-2"><span class="text-[#15803D] font-bold">✓</span><span>Dapat diperjualbelikan secara resmi melalui toko ritel maupun e-commerce.</span></li>
+            </ul>
+          </div>
+
+          <!-- ILLEGAL ETIKET BIRU -->
+          <div class="rounded-3xl p-5 sm:p-6 bg-[#DC2626]/10 border-2 border-[#DC2626]/30 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#DC2626] text-white">
+                ✕ OBAT RACIKAN ETIKET BIRU
+              </span>
+              <span class="font-mono text-xs font-bold text-[#DC2626]">Dilarang Jual Bebas</span>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-[#122124] p-4 flex items-center gap-4 border border-[#DC2626]/20">
+              <svg class="w-16 h-16 shrink-0" viewBox="0 0 80 80" fill="none">
+                <rect x="14" y="24" width="52" height="42" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="3"/>
+                <rect x="18" y="16" width="44" height="10" rx="4" fill="#93C5FD" stroke="#1D4ED8" stroke-width="2.5"/>
+                <rect x="20" y="34" width="40" height="22" rx="3" fill="#2563EB"/>
+                <text x="40" y="44" text-anchor="middle" fill="white" font-size="6" font-weight="bold" font-family="sans-serif">OBAT LUAR</text>
+                <text x="40" y="52" text-anchor="middle" fill="#DBEAFE" font-size="5" font-family="monospace">TANPA NIE BPOM</text>
+                <circle cx="58" cy="58" r="8" fill="#DC2626"/>
+                <path d="M55 55L61 61M61 55L55 61" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <div class="text-xs space-y-1">
+                <div class="font-bold text-sm text-[#DC2626]">Ciri Pot Krim Etiket Biru Ilegal</div>
+                <p class="opacity-80">Pot polos bertempel stiker biru bertuliskan <em>"Obat Luar"</em>, tidak mencantumkan nomor notifikasi NA BPOM maupun daftar komposisi.</p>
+              </div>
+            </div>
+
+            <ul class="space-y-2 text-xs">
+              <li class="flex items-start gap-2"><span class="text-[#DC2626] font-bold">✕</span><span>Dilarang keras dipasarkan secara bebas di marketplace maupun media sosial.</span></li>
+              <li class="flex items-start gap-2"><span class="text-[#DC2626] font-bold">✕</span><span>Berisiko mengandung steroid poten, asam retinoat, atau hidrokuinon tanpa pengawasan dokter.</span></li>
+              <li class="flex items-start gap-2"><span class="text-[#DC2626] font-bold">✕</span><span>Penggunaan jangka panjang tanpa kontrol medis dapat memicu penipisan kulit &amp; okronosis.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: RAK SKINCARE SAYA & GENERATOR PENGADUAN RESMI                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-rak" class="tab-section hidden panel-animate space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT 6 COLS: PERSONAL SKINCARE SHELF -->
+        <div class="lg:col-span-6 card-surface rounded-3xl p-5 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#78A878]">Penyimpanan Perangkat</span>
+              <h2 class="font-display font-bold text-xl mt-0.5">Rak Skincare Saya</h2>
+              <p class="text-xs opacity-75 mt-0.5">Produk yang Anda simpan dari hasil pemindaian komposisi atau pengecekan link BPOM.</p>
+            </div>
+            <span id="shelf-total-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#0F5058] text-white">
+              0 Produk
+            </span>
+          </div>
+
+          <div id="personal-shelf-container" class="space-y-3"></div>
+        </div>
+
+        <!-- RIGHT 6 COLS: OFFICIAL COMPLAINT GENERATOR -->
+        <div class="lg:col-span-6 card-surface rounded-3xl p-5 sm:p-7 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#DC2626]">Layanan Pengaduan Konsumen</span>
+            <h2 class="font-display font-bold text-xl mt-0.5">Susun Laporan Resmi HaloBPOM / SP4N-LAPOR!</h2>
+            <p class="text-xs opacity-80 mt-1">
+              Laporkan peredaran kosmetik tanpa izin edar, bahan dilarang BPOM, atau penjualan bebas krim etiket biru di e-commerce.
+            </p>
+          </div>
+
+          <form id="complaint-form" onsubmit="generateOfficialComplaint(event)" class="space-y-3.5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="rep-platform" class="block font-bold mb-1">Platform Penjual</label>
+                <select id="rep-platform" class="w-full p-3 rounded-xl subtle-surface font-semibold">
+                  <option value="Shopee">Shopee</option>
+                  <option value="Tokopedia">Tokopedia</option>
+                  <option value="TikTok Shop">TikTok Shop</option>
+                  <option value="Instagram / Media Sosial">Instagram / Media Sosial</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="rep-category" class="block font-bold mb-1">Jenis Pelanggaran</label>
+                <select id="rep-category" class="w-full p-3 rounded-xl subtle-surface font-semibold">
+                  <option value="Produk Tanpa Izin Edar (TIE) / NIE Fiktif">Tanpa Izin Edar (TIE) / NIE Fiktif</option>
+                  <option value="Penjualan Bebas Krim Etiket Biru (Obat Keras)">Krim Etiket Biru Dijual Bebas</option>
+                  <option value="Indikasi Bahan Berbahaya (Merkuri/Hidrokuinon)">Bahan Dilarang (Merkuri/Hidrokuinon)</option>
+                  <option value="Iklan Overclaim Menyesatkan">Iklan Overclaim Menyesatkan</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="rep-product" class="block font-bold mb-1">Nama Produk &amp; Nama Toko Penjual</label>
+              <input
+                id="rep-product"
+                type="text"
+                required
+                placeholder="Masukkan nama produk dan nama toko penjual"
+                class="w-full p-3 rounded-xl subtle-surface font-medium"
+              />
+            </div>
+
+            <div>
+              <label for="rep-url" class="block font-bold mb-1">Tautan Link Produk / Penjual</label>
+              <input
+                id="rep-url"
+                type="text"
+                required
+                placeholder="https://..."
+                class="w-full p-3 rounded-xl subtle-surface font-mono"
+              />
+            </div>
+
+            <div>
+              <label for="rep-detail" class="block font-bold mb-1">Uraian Temuan / Hasil CekBPOM</label>
+              <textarea
+                id="rep-detail"
+                rows="3"
+                required
+                placeholder="Jelaskan hasil pengecekan pada cekbpom.pom.go.id atau kondisi kemasan produk..."
+                class="w-full p-3 rounded-xl subtle-surface"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3.5 rounded-2xl bg-[#0F5058] hover:bg-[#0A3B41] text-white font-display font-bold text-sm shadow-sm transition"
+            >
+              Buat Format Pengaduan Resmi
+            </button>
+          </form>
+
+          <div id="generated-report-wrapper" class="hidden rounded-2xl p-4 mint-surface space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#0F5058] dark:text-[#86B986]">✓ Teks Pengaduan Siap Dikirim</span>
+              <span id="generated-ticket-code" class="font-mono font-extrabold px-2.5 py-1 rounded-lg bg-[#0F5058] text-white"></span>
+            </div>
+
+            <textarea
+              id="generated-report-text"
+              rows="6"
+              readonly
+              class="w-full p-3 rounded-xl card-surface font-mono text-[11px] leading-relaxed"
+            ></textarea>
+
+            <button
+              type="button"
+              onclick="copyGeneratedReport()"
+              class="w-full py-3 rounded-xl bg-[#15803D] hover:bg-emerald-800 text-white font-bold transition"
+            >
+              Salin Teks Aduan Resmi
+            </button>
+
+            <div class="pt-2 border-t border-[#DCE5DC] dark:border-[#254045] space-y-2">
+              <div class="font-bold">Kirim Laporan Melalui Kanal Resmi Pemerintah:</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <a
+                  href="https://www.lapor.go.id/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="py-2.5 px-3 rounded-xl card-surface hover:border-[#0F5058] font-bold text-center text-[#0F5058] dark:text-[#56C4D1] transition"
+                >
+                  Portal SP4N-LAPOR! ↗
+                </a>
+                <div class="py-2.5 px-3 rounded-xl card-surface font-semibold text-center">
+                  WA HaloBPOM: <strong class="font-mono">0811-9181-533</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-[#DCE5DC] dark:border-[#254045] bg-[#E8F2E8]/60 dark:bg-[#122124] mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+        <div class="space-y-2">
+          <div class="font-display font-extrabold text-base text-[#0F5058] dark:text-[#56C4D1]">
+            SkinAware — Smart Skin, Safe Choice
+          </div>
+          <p class="opacity-85 leading-relaxed">
+            Platform digital konsumen Indonesia untuk memindai komposisi skincare (INCI) secara otomatis, memverifikasi nomor izin edar BPOM, dan mencegah pembelian kosmetik ilegal di e-commerce.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-display font-bold text-sm">Prinsip Cek KLIK BPOM</div>
+          <ul class="space-y-1 opacity-85">
+            <li>• <strong>K</strong>emasan: Pastikan kemasan dalam kondisi baik dan tersegel.</li>
+            <li>• <strong>L</strong>abel: Baca daftar komposisi dan informasi pada kemasan.</li>
+            <li>• <strong>I</strong>zin Edar: Pastikan memiliki nomor izin edar terdaftar di BPOM.</li>
+            <li>• <strong>K</strong>edaluwarsa: Periksa tanggal kedaluwarsa sebelum digunakan.</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-display font-bold text-sm">Portal Verifikasi &amp; Layanan Resmi</div>
+          <div class="flex flex-col gap-1.5">
+            <a href="https://cekbpom.pom.go.id/" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0F5058] dark:text-[#86B986] hover:underline">
+              • Portal CekBPOM RI (cekbpom.pom.go.id) ↗
+            </a>
+            <a href="https://www.lapor.go.id/" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0F5058] dark:text-[#86B986] hover:underline">
+              • Layanan Pengaduan SP4N-LAPOR! ↗
+            </a>
+            <span class="opacity-85">• Contact Center HaloBPOM: <strong>1500533</strong> | WA: <strong>0811-9181-533</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-[#DCE5DC] dark:border-[#254045] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] opacity-75">
+        <span>© 2026 SkinAware Indonesia · Smart Skin, Safe Choice</span>
+        <span>Informasi analisis komposisi bersifat edukatif dan tidak menggantikan konsultasi dokter spesialis kulit.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE: CAMERA, CROP/ZOOM, HYBRID OCR & INCI DATABASE      -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. GLOBAL APPLICATION STATE
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'skinaware_shelf_final_v2';
+
+    const appState = {
+      theme: 'light',
+      activeTab: 'tab-komposisi',
+      camera: {
+        stream: null,
+        facingMode: 'environment',
+        torchOn: false
+      },
+      cropper: {
+        sourceImage: null,
+        rotation: 0, // 0, 90, 180, 270
+        zoom: 1.0,
+        // Normalized crop box coordinates [0..1]
+        box: { x: 0.06, y: 0.08, w: 0.88, h: 0.84 },
+        dragMode: null, // 'move' | 'nw' | 'ne' | 'sw' | 'se' | 'create'
+        dragStart: { x: 0, y: 0 },
+        boxStart: { x: 0, y: 0, w: 0, h: 0 }
+      },
+      inciAnalysis: {
+        items: [],
+        activeCategoryFilter: 'Semua',
+        lastProductTitle: '',
+        lastSummary: ''
+      },
+      marketplace: {
+        rawText: '',
+        platform: '',
+        platformColor: '#0F5058',
+        directUrl: '',
+        isShortlink: false,
+        needsManualTitle: false,
+        shopId: '',
+        itemId: '',
+        cleanName: '',
+        nie: '',
+        keywordMode: 'nie',
+        status: 'safe',
+        flags: []
+      },
+      shelf: []
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. COMPREHENSIVE STRUCTURED INCI DATABASE (165+ COSMETIC INGREDIENTS)
+    // -------------------------------------------------------------------------
+    const INCI_DATABASE = [
+      // === BAHAN DILARANG BPOM ===
+      { name: 'Mercury', aliases: ['hydrargyrum'], category: 'Bahan Dilarang BPOM', fn: 'Logam berat pemutih beracun', benefit: 'Tidak ada manfaat aman. Dilarang total dalam kosmetika.', caution: 'DILARANG TOTAL BPOM RI: Bersifat toksik, merusak ginjal dan sistem saraf, serta memicu hiperpigmentasi permanen.', riskLevel: 'danger' },
+      { name: 'Mercury Chloride', aliases: ['mercuric chloride', 'mercurous chloride', 'calomel'], category: 'Bahan Dilarang BPOM', fn: 'Senyawa merkuri beracun', benefit: 'Tidak ada manfaat aman. Dilarang total dalam kosmetika.', caution: 'DILARANG TOTAL BPOM RI: Senyawa merkuri berbahaya bagi kesehatan kulit dan organ dalam.', riskLevel: 'danger' },
+      { name: 'Ammoniated Mercury', aliases: [], category: 'Bahan Dilarang BPOM', fn: 'Turunan merkuri beracun', benefit: 'Tidak ada manfaat aman.', caution: 'DILARANG TOTAL BPOM RI: Logam berat beracun yang dilarang beredar pada kosmetik.', riskLevel: 'danger' },
+      { name: 'Hydroquinone', aliases: ['hidrokuinon', '1,4-dihydroxybenzene'], category: 'Bahan Dilarang BPOM', fn: 'Agen depigmentasi obat keras', benefit: 'Hanya digunakan pada pengobatan medis tertentu di bawah pengawasan dokter.', caution: 'DILARANG DALAM KOSMETIKA BEBAS BPOM RI: Berisiko menyebabkan okronosis (flek biru-kehitaman permanen) dan iritasi berat.', riskLevel: 'danger' },
+      { name: 'Tretinoin', aliases: ['retinoic acid', 'all-trans retinoic acid', 'asam retinoat'], category: 'Bahan Dilarang BPOM', fn: 'Retinoid obat keras resep dokter', benefit: 'Digunakan dalam terapi medis jerawat dan photoaging.', caution: 'DILARANG DALAM KOSMETIKA BEBAS BPOM RI: Obat keras dengan potensi iritasi tinggi, fotosensitivitas berat, dan kontraindikasi mutlak pada kehamilan.', riskLevel: 'danger' },
+      { name: 'Betamethasone', aliases: ['betamethasone valerate', 'betamethasone dipropionate'], category: 'Bahan Dilarang BPOM', fn: 'Kortikosteroid topikal obat keras', benefit: 'Antiinflamasi medis resep dokter.', caution: 'DILARANG DALAM KOSMETIKA BEBAS BPOM RI: Memicu penipisan kulit (atrofi), telangiektasia, dan dermatitis perioral.', riskLevel: 'danger' },
+      { name: 'Dexamethasone', aliases: [], category: 'Bahan Dilarang BPOM', fn: 'Kortikosteroid obat keras', benefit: 'Antiinflamasi medis resep dokter.', caution: 'DILARANG DALAM KOSMETIKA BEBAS BPOM RI: Steroid topikal yang merusak pertahanan alami kulit bila dipakai tanpa resep.', riskLevel: 'danger' },
+      { name: 'Clobetasol Propionate', aliases: ['clobetasol'], category: 'Bahan Dilarang BPOM', fn: 'Kortikosteroid super-poten', benefit: 'Terapi dermatologi resep dokter.', caution: 'DILARANG DALAM KOSMETIKA BEBAS BPOM RI: Steroid sangat kuat yang berbahaya jika disalahgunakan pada krim pemutih.', riskLevel: 'danger' },
+      { name: 'Fluocinolone Acetonide', aliases: ['fluocinolone'], category: 'Bahan Dilarang BPOM', fn: 'Kortikosteroid obat keras', benefit: 'Terapi dermatologi resep dokter.', caution: 'DILARANG DALAM KOSMETIKA BEBAS BPOM RI: Steroid topikal yang dilarang pada kosmetik harian.', riskLevel: 'danger' },
+      { name: 'Triamcinolone Acetonide', aliases: ['triamcinolone'], category: 'Bahan Dilarang BPOM', fn: 'Kortikosteroid obat keras', benefit: 'Terapi medis resep dokter.', caution: 'DILARANG DALAM KOSMETIKA BEBAS BPOM RI: Obat keras golongan steroid.', riskLevel: 'danger' },
+      { name: 'Rhodamine B', aliases: ['ci 45170', 'basic violet 10'], category: 'Bahan Dilarang BPOM', fn: 'Pewarna tekstil sintetis', benefit: 'Tidak aman untuk kosmetik.', caution: 'DILARANG TOTAL BPOM RI: Pewarna sintetis berbahaya yang berisiko iritasi dan toksisitas.', riskLevel: 'danger' },
+
+      // === HUMEKTAN ===
+      { name: 'Glycerin', aliases: ['glycerol'], category: 'Humektan', fn: 'Humektan pengikat kelembapan', benefit: 'Menarik air ke lapisan stratum korneum sehingga kulit terasa lembap, kenyal, dan lembut.', caution: 'Umumnya ditoleransi dengan sangat baik oleh berbagai jenis kulit.', riskLevel: 'normal' },
+      { name: 'Hyaluronic Acid', aliases: ['hyaluronan'], category: 'Humektan', fn: 'Humektan polisakarida', benefit: 'Mengikat molekul air secara intensif untuk menghidrasi permukaan kulit dan menyamarkan garis halus akibat dehidrasi.', caution: 'Disarankan diaplikasikan pada kulit yang masih sedikit lembap.', riskLevel: 'normal' },
+      { name: 'Sodium Hyaluronate', aliases: ['hydrolyzed sodium hyaluronate', 'sodium acetylated hyaluronate'], category: 'Humektan', fn: 'Garam asam hialuronat bermolekul mikro', benefit: 'Meresap lebih mudah dibanding hyaluronic acid standar untuk hidrasi berlapis.', caution: 'Umumnya ramah untuk kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Panthenol', aliases: ['d-panthenol', 'provitamin b5', 'dexpanthenol'], category: 'Humektan', fn: 'Humektan & agen penenang (Pro-Vitamin B5)', benefit: 'Meningkatkan retensi kelembapan, menenangkan kemerahan ringan, dan mendukung pemulihan skin barrier.', caution: 'Umumnya aman dan sering direkomendasikan untuk kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Butylene Glycol', aliases: ['1,3-butanediol'], category: 'Humektan', fn: 'Humektan & pelarut ringan', benefit: 'Membantu menjaga kelembapan kulit sekaligus meningkatkan penetrasi bahan aktif.', caution: 'Pada sebagian kecil kulit sangat sensitif dapat terasa sedikit hangat.', riskLevel: 'normal' },
+      { name: 'Propylene Glycol', aliases: ['1,2-propanediol'], category: 'Humektan', fn: 'Humektan & peningkat penetrasi', benefit: 'Menjaga kadar air pada formulasi dan membantu penyerapan bahan aktif.', caution: 'Dapat memicu iritasi ringan pada individu dengan riwayat alergi kontak terhadap propylene glycol.', riskLevel: 'caution' },
+      { name: 'Propanediol', aliases: ['1,3-propanediol'], category: 'Humektan', fn: 'Humektan nabati & pelarut', benefit: 'Memberikan hidrasi ringan dengan rasa tidak lengket di kulit.', caution: 'Umumnya lebih lembut dibanding propylene glycol.', riskLevel: 'normal' },
+      { name: 'Betaine', aliases: ['trimethylglycine'], category: 'Humektan', fn: 'Osmolit & humektan alami', benefit: 'Menyeimbangkan hidrasi sel kulit dan mengurangi potensi iritasi dari surfaktan atau asam.', caution: 'Umumnya ditoleransi dengan baik.', riskLevel: 'normal' },
+      { name: 'Urea', aliases: ['carbamide', 'hydroxyethyl urea'], category: 'Humektan', fn: 'Humektan & keratolitik ringan', benefit: 'Pada kadar rendah (<10%) berfungsi sebagai pelembap kuat (NMF); pada kadar tinggi membantu melunakkan kulit sangat kering.', caution: 'Kadar tinggi (>10%) dapat menimbulkan rasa perih pada kulit yang sedang luka atau teriritasi.', riskLevel: 'caution' },
+      { name: 'Sorbitol', aliases: [], category: 'Humektan', fn: 'Humektan gula alkohol', benefit: 'Membantu mempertahankan kadar air pada permukaan kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Trehalose', aliases: [], category: 'Humektan', fn: 'Humektan disakarida pelindung kelembapan', benefit: 'Melindungi kulit dari kekeringan akibat perubahan kelembapan lingkungan.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Sodium PCA', aliases: ['pca'], category: 'Humektan', fn: 'Komponen Natural Moisturizing Factor (NMF)', benefit: 'Menjaga kelembapan alami kulit tanpa menyumbat pori.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Aloe Barbadensis Leaf Juice', aliases: ['aloe vera', 'aloe barbadensis leaf extract'], category: 'Humektan', fn: 'Humektan & penenang botani', benefit: 'Memberikan efek sejuk, hidrasi ringan, dan menenangkan kulit setelah paparan sinar matahari.', caution: 'Perhatikan jika memiliki riwayat sensitivitas terhadap ekstrak tanaman.', riskLevel: 'normal' },
+      { name: 'Snail Secretion Filtrate', aliases: ['snail mucin'], category: 'Humektan', fn: 'Humektan & pendukung regenerasi', benefit: 'Kaya glikoprotein dan asam hialuronat alami untuk melembapkan dan membantu elastisitas kulit.', caution: 'Hindari jika memiliki alergi terhadap produk turunan moluska/tungau debu.', riskLevel: 'caution' },
+      { name: 'Beta-Glucan', aliases: ['beta glucan'], category: 'Humektan', fn: 'Humektan polisakarida & penenang', benefit: 'Memberikan hidrasi mendalam dan membantu meredakan kulit kemerahan.', caution: 'Umumnya sangat ramah untuk kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Polyglutamic Acid', aliases: ['sodium polyglutamate'], category: 'Humektan', fn: 'Humektan peptida polimer', benefit: 'Membantu mengunci kelembapan di lapisan atas kulit dan menjaga kehalusan tekstur.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Dipropylene Glycol', aliases: [], category: 'Humektan', fn: 'Humektan & pelarut', benefit: 'Membantu melarutkan bahan aktif dan menjaga tekstur tetap ringan.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Pentylene Glycol', aliases: [], category: 'Humektan', fn: 'Humektan & pendukung pengawet', benefit: 'Melembapkan kulit sekaligus membantu menjaga kestabilan mikrobiologi produk.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Caprylyl Glycol', aliases: ['1,2-octanediol'], category: 'Humektan', fn: 'Humektan & kondisioner kulit', benefit: 'Melembutkan kulit serta membantu sistem pengawetan formula.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+
+      // === EMOLIEN ===
+      { name: 'Squalane', aliases: ['olive squalane', 'sugarcane squalane'], category: 'Emolien', fn: 'Emolien ringan biomimetik', benefit: 'Menyerupai lipid alami kulit untuk melembutkan dan mengunci kelembapan tanpa rasa berminyak berat.', caution: 'Non-komedogenik dan umumnya cocok untuk berbagai tipe kulit.', riskLevel: 'normal' },
+      { name: 'Caprylic/Capric Triglyceride', aliases: ['caprylic capric triglyceride'], category: 'Emolien', fn: 'Emolien trigliserida ringan', benefit: 'Menghaluskan permukaan kulit dan membantu melarutkan bahan aktif yang larut minyak.', caution: 'Umumnya aman, namun pemilik kulit sangat rentan fungal acne terkadang membatasinya.', riskLevel: 'normal' },
+      { name: 'Cetyl Alcohol', aliases: [], category: 'Emolien', fn: 'Fatty alcohol emolien & pengental emulsi', benefit: 'Melembutkan kulit dan menstabilkan tekstur krim/lotion (bukan alkohol yang mengeringkan kulit).', caution: 'Dapat bersifat komedogenik ringan pada sebagian kulit yang sangat mudah tersumbat.', riskLevel: 'normal' },
+      { name: 'Cetearyl Alcohol', aliases: ['cetostearyl alcohol'], category: 'Emolien', fn: 'Fatty alcohol emolien & penstabil', benefit: 'Memberikan tekstur lembut pada krim dan mencegah penguapan air berlebih.', caution: 'Umumnya aman dan tidak mengeringkan kulit.', riskLevel: 'normal' },
+      { name: 'Stearyl Alcohol', aliases: [], category: 'Emolien', fn: 'Fatty alcohol emolien', benefit: 'Membantu melembutkan tekstur kulit dan menjaga konsistensi krim.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Simmondsia Chinensis Seed Oil', aliases: ['jojoba oil', 'jojoba seed oil'], category: 'Emolien', fn: 'Ester lilin nabati emolien', benefit: 'Menyeimbangkan kelembapan kulit dengan struktur yang mirip sebum alami.', caution: 'Umumnya rendah risiko komedogenik.', riskLevel: 'normal' },
+      { name: 'Butyrospermum Parkii Butter', aliases: ['shea butter'], category: 'Emolien', fn: 'Emolien kaya asam lemak', benefit: 'Menutrisi dan melembutkan kulit kering atau bersisik secara intensif.', caution: 'Teksturnya kaya; pada kulit sangat berminyak dapat terasa berat.', riskLevel: 'normal' },
+      { name: 'Dimethicone', aliases: ['polydimethylsiloxane'], category: 'Emolien', fn: 'Emolien silikon pelindung', benefit: 'Membentuk lapisan halus bernapas yang mengurangi kehilangan air (TEWL) dan menghaluskan tekstur kulit.', caution: 'Umumnya hipoalergenik dan non-komedogenik.', riskLevel: 'normal' },
+      { name: 'Cyclopentasiloxane', aliases: ['cyclomethicone'], category: 'Emolien', fn: 'Silikon ringan mudah menguap', benefit: 'Memberikan sensasi halus dan ringan saat produk diratakan di kulit.', caution: 'Umumnya aman pada penggunaan topikal.', riskLevel: 'normal' },
+      { name: 'Isopropyl Myristate', aliases: [], category: 'Emolien', fn: 'Emolien ester sintetis', benefit: 'Memberikan rasa licin dan cepat meresap pada krim atau pembersih.', caution: 'Memiliki tingkat komedogenik tinggi (5/5); perlu diperhatikan bagi kulit rentan komedo dan jerawat.', riskLevel: 'caution' },
+      { name: 'Ethylhexyl Palmitate', aliases: ['octyl palmitate'], category: 'Emolien', fn: 'Emolien ester', benefit: 'Melembutkan kulit dan membantu melarutkan riasan pada cleansing balm/oil.', caution: 'Memiliki potensi komedogenik sedang-tinggi (4/5) pada kulit berminyak/berjerawat.', riskLevel: 'caution' },
+      { name: 'Cocos Nucifera Oil', aliases: ['coconut oil', 'minyak kelapa'], category: 'Emolien', fn: 'Minyak nabati emolien', benefit: 'Sangat baik melembapkan kulit tubuh yang kering.', caution: 'Berpotensi komedogenik (4/5) apabila digunakan pada kulit wajah berminyak atau rentan berjerawat.', riskLevel: 'caution' },
+      { name: 'Helianthus Annuus Seed Oil', aliases: ['sunflower seed oil'], category: 'Emolien', fn: 'Minyak biji bunga matahari (kaya asam linoleat)', benefit: 'Membantu melembutkan kulit dan mendukung fungsi barrier tanpa terasa berat.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Argania Spinosa Kernel Oil', aliases: ['argan oil'], category: 'Emolien', fn: 'Minyak nabati kaya vitamin E', benefit: 'Menutrisi kulit kering dan menjaga elastisitas.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'C12-15 Alkyl Benzoate', aliases: [], category: 'Emolien', fn: 'Emolien ringan & pelarut filter UV', benefit: 'Memberikan hasil akhir ringan tidak lengket, sering digunakan pada tabir surya.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+
+      // === OKLUSIF ===
+      { name: 'Petrolatum', aliases: ['petroleum jelly', 'vaseline'], category: 'Oklusif', fn: 'Agen oklusif pelindung kelembapan', benefit: 'Sangat efektif mencegah penguapan air dari kulit (TEWL) pada kulit sangat kering atau pecah-pecah.', caution: 'Dapat terasa berat pada kulit berminyak atau lembap.', riskLevel: 'normal' },
+      { name: 'Paraffinum Liquidum', aliases: ['mineral oil'], category: 'Oklusif', fn: 'Oklusif & emolien inert', benefit: 'Mengunci kelembapan di permukaan kulit dan mengurangi gesekan.', caution: 'Cosmetic-grade mineral oil telah dimurnikan dan bersifat non-komedogenik, namun dapat terasa berat pada kulit berminyak.', riskLevel: 'normal' },
+      { name: 'Cera Alba', aliases: ['beeswax'], category: 'Oklusif', fn: 'Lilin alami oklusif & pengental', benefit: 'Membentuk lapisan pelindung pada kulit dan bibir kering.', caution: 'Umumnya aman kecuali bagi yang sensitif terhadap produk lebah.', riskLevel: 'normal' },
+      { name: 'Lanolin', aliases: [], category: 'Oklusif', fn: 'Emolien & oklusif alami', benefit: 'Sangat efektif melembapkan kulit dan bibir yang sangat kering.', caution: 'Dapat memicu reaksi alergi pada sebagian kecil individu yang sensitif terhadap wol/lanolin.', riskLevel: 'caution' },
+
+      // === PELINDUNG BARRIER ===
+      { name: 'Ceramide NP', aliases: ['ceramide 3'], category: 'Pelindung Barrier', fn: 'Lipid interseluler penyusun skin barrier', benefit: 'Memperkuat struktur pelindung kulit, mengurangi kekeringan, dan meningkatkan ketahanan kulit terhadap iritan.', caution: 'Sangat ramah untuk kulit kering, sensitif, maupun pasca-eksfoliasi.', riskLevel: 'normal' },
+      { name: 'Ceramide AP', aliases: ['ceramide 6 ii'], category: 'Pelindung Barrier', fn: 'Lipid ceramide pelindung kulit', benefit: 'Bekerja sinergis dengan ceramide lain untuk menjaga kekompakan lapisan luar kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Ceramide EOP', aliases: ['ceramide 1'], category: 'Pelindung Barrier', fn: 'Ceramide rantai panjang pengikat lipid', benefit: 'Membantu menjaga integritas skin barrier dan mencegah kehilangan kelembapan.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Ceramide NS', aliases: ['ceramide 2'], category: 'Pelindung Barrier', fn: 'Lipid ceramide barrier', benefit: 'Mendukung hidrasi dan elastisitas lapisan epidermis.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Phytosphingosine', aliases: [], category: 'Pelindung Barrier', fn: 'Prekursor ceramide & penenang', benefit: 'Membantu sintesis ceramide alami kulit sekaligus menenangkan kulit berjerawat.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Cholesterol', aliases: [], category: 'Pelindung Barrier', fn: 'Lipid fisiologis skin barrier', benefit: 'Komponen penting bersama ceramide dan asam lemak untuk pemulihan pelindung kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Hydrogenated Lecithin', aliases: ['lecithin'], category: 'Pelindung Barrier', fn: 'Fosfolipid penunjang barrier & pengemulsi lembut', benefit: 'Membantu memperkuat lapisan lipid kulit dan meningkatkan kenyamanan tekstur.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Ectoin', aliases: [], category: 'Pelindung Barrier', fn: 'Molekul pelindung sel & hidrasi', benefit: 'Melindungi sel kulit dari stres lingkungan, kekeringan, dan iritasi ringan.', caution: 'Umumnya sangat ramah bagi kulit sensitif.', riskLevel: 'normal' },
+
+      // === PENENANG KULIT ===
+      { name: 'Centella Asiatica Extract', aliases: ['cica', 'pegagan extract'], category: 'Penenang Kulit', fn: 'Ekstrak botani penenang (Soothing)', benefit: 'Membantu menenangkan kulit kemerahan, mendukung pemulihan jaringan kulit, dan memberi kenyamanan.', caution: 'Umumnya aman untuk kulit sensitif dan berjerawat.', riskLevel: 'normal' },
+      { name: 'Madecassoside', aliases: [], category: 'Penenang Kulit', fn: 'Senyawa aktif triterpenoid Centella Asiatica', benefit: 'Meredakan kemerahan dan mendukung perbaikan skin barrier.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Asiaticoside', aliases: [], category: 'Penenang Kulit', fn: 'Komponen aktif Centella Asiatica', benefit: 'Menenangkan kulit teriritasi ringan dan menjaga elastisitas.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Allantoin', aliases: [], category: 'Penenang Kulit', fn: 'Agen penenang & pelindung kulit', benefit: 'Mengurangi rasa perih/ketidaknyamanan dan membantu menghaluskan permukaan kulit.', caution: 'Umumnya sangat aman.', riskLevel: 'normal' },
+      { name: 'Bisabolol', aliases: ['alpha-bisabolol'], category: 'Penenang Kulit', fn: 'Senyawa aktif penenang dari chamomile', benefit: 'Meredakan kemerahan dan membantu menenangkan kulit sensitif.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Chamomilla Recutita Flower Extract', aliases: ['chamomile extract', 'matricaria flower extract'], category: 'Penenang Kulit', fn: 'Ekstrak bunga chamomile penenang', benefit: 'Membantu menenangkan kulit yang tampak kemerahan.', caution: 'Perhatikan bila memiliki alergi terhadap keluarga tanaman Asteraceae.', riskLevel: 'normal' },
+      { name: 'Artemisia Vulgaris Extract', aliases: ['mugwort extract', 'artemisia princeps leaf extract'], category: 'Penenang Kulit', fn: 'Ekstrak Mugwort penenang & antioksidan', benefit: 'Memberi efek menenangkan pada kulit berjerawat atau kemerahan.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Camellia Sinensis Leaf Extract', aliases: ['green tea extract', 'ekstrak teh hijau'], category: 'Penenang Kulit', fn: 'Antioksidan polifenol & penenang', benefit: 'Membantu menenangkan kulit, mengontrol sebum, dan melindungi dari radikal bebas.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Portulaca Oleracea Extract', aliases: ['purslane extract'], category: 'Penenang Kulit', fn: 'Ekstrak botani penenang', benefit: 'Kaya antioksidan untuk meredakan iritasi ringan dan menjaga kelembapan.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Dipotassium Glycyrrhizate', aliases: ['licorice dipotassium'], category: 'Penenang Kulit', fn: 'Garam aktif dari akar licorice', benefit: 'Meredakan kemerahan, menenangkan kulit sensitif, dan membantu meratakan warna kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+
+      // === ANTIOKSIDAN ===
+      { name: 'Tocopherol', aliases: ['vitamin e', 'alpha-tocopherol'], category: 'Antioksidan', fn: 'Antioksidan larut lemak (Vitamin E)', benefit: 'Melindungi lipid kulit dari oksidasi radikal bebas dan menjaga kestabilan minyak dalam formula.', caution: 'Umumnya aman; pada konsentrasi sangat tinggi dapat terasa berat pada kulit sangat berminyak.', riskLevel: 'normal' },
+      { name: 'Tocopheryl Acetate', aliases: ['vitamin e acetate'], category: 'Antioksidan', fn: 'Ester stabil Vitamin E', benefit: 'Membantu melindungi kulit dari stres oksidatif dan melembutkan kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Ascorbic Acid', aliases: ['l-ascorbic acid', 'vitamin c'], category: 'Antioksidan', fn: 'Antioksidan kuat & pencerah (Vitamin C murni)', benefit: 'Membantu mencerahkan kulit kusam, menyamarkan noda hitam, dan mendukung sintesis kolagen.', caution: 'Dapat menimbulkan rasa perih/cekit sementara pada kulit sensitif karena pH rendah. Hindari ditumpuk bersamaan dengan AHA/BHA atau Retinoid dalam satu waktu.', riskLevel: 'caution' },
+      { name: '3-O-Ethyl Ascorbic Acid', aliases: ['ethyl ascorbic acid'], category: 'Antioksidan', fn: 'Turunan Vitamin C stabil', benefit: 'Mencerahkan warna kulit dan memberi perlindungan antioksidan dengan risiko iritasi lebih rendah dibanding Vitamin C murni.', caution: 'Umumnya lebih lembut bagi kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Sodium Ascorbyl Phosphate', aliases: [], category: 'Antioksidan', fn: 'Turunan Vitamin C larut air', benefit: 'Antioksidan lembut yang juga membantu merawat kulit rentan berjerawat.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Ascorbyl Glucoside', aliases: [], category: 'Antioksidan', fn: 'Turunan Vitamin C stabil', benefit: 'Membantu mencerahkan warna kulit secara bertahap dan lembut.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Ferulic Acid', aliases: [], category: 'Antioksidan', fn: 'Antioksidan fenolik nabati', benefit: 'Menstabilkan Vitamin C & E sekaligus meningkatkan perlindungan terhadap radikal bebas.', caution: 'Perhatikan bila kulit sangat sensitif terhadap asam organik.', riskLevel: 'normal' },
+      { name: 'Resveratrol', aliases: [], category: 'Antioksidan', fn: 'Antioksidan polifenol', benefit: 'Membantu melindungi kulit dari tanda penuaan dini akibat stres lingkungan.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Ubiquinone', aliases: ['coenzyme q10', 'coq10'], category: 'Antioksidan', fn: 'Antioksidan koenzim Q10', benefit: 'Mendukung perlindungan kulit terhadap radikal bebas dan menjaga vitalitas kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Glutathione', aliases: [], category: 'Antioksidan', fn: 'Antioksidan tripeptida', benefit: 'Membantu melawan stres oksidatif dan mendukung tampilan kulit lebih cerah.', caution: 'Umumnya aman pada penggunaan topikal.', riskLevel: 'normal' },
+
+      // === EKSFOLIAN ===
+      { name: 'Glycolic Acid', aliases: ['aha'], category: 'Eksfolian', fn: 'Alpha Hydroxy Acid (AHA) molekul terkecil', benefit: 'Mengangkat sel kulit mati di permukaan, menghaluskan tekstur kasar, dan membantu mencerahkan kulit kusam.', caution: 'Berpotensi menyebabkan rasa perih/iritasi dan meningkatkan sensitivitas terhadap sinar matahari. Wajib gunakan sunscreen pagi hari dan hindari pemakaian bersamaan dengan Retinol.', riskLevel: 'caution' },
+      { name: 'Lactic Acid', aliases: [], category: 'Eksfolian', fn: 'AHA eksfolian & humektan', benefit: 'Mengeksfoliasi sel kulit mati secara lebih lembut dibanding glycolic acid sekaligus menjaga kelembapan.', caution: 'Gunakan sunscreen pada pagi hari dan perhatikan frekuensi pemakaian.', riskLevel: 'caution' },
+      { name: 'Mandelic Acid', aliases: [], category: 'Eksfolian', fn: 'AHA molekul besar yang lembut', benefit: 'Mengeksfoliasi permukaan kulit secara perlahan dengan penetrasi lebih dangkal.', caution: 'Tetap disarankan menggunakan tabir surya pada pagi hari.', riskLevel: 'caution' },
+      { name: 'Salicylic Acid', aliases: ['bha'], category: 'Eksfolian', fn: 'Beta Hydroxy Acid (BHA) larut minyak', benefit: 'Membersihkan pori-pori tersumbat, mengurangi komedo, dan membantu mengontrol sebum berlebih.', caution: 'Dapat membuat kulit kering/mengelupas bila berlebihan. Ibu hamil disarankan membatasi kadar rendah (<2%) atau berkonsultasi dengan dokter.', riskLevel: 'caution' },
+      { name: 'Betaine Salicylate', aliases: [], category: 'Eksfolian', fn: 'Turunan BHA lembut', benefit: 'Membantu membersihkan pori dan menghaluskan tekstur dengan potensi iritasi lebih ringan.', caution: 'Perhatikan bila memiliki alergi terhadap salisilat.', riskLevel: 'caution' },
+      { name: 'Gluconolactone', aliases: ['pha'], category: 'Eksfolian', fn: 'Polyhydroxy Acid (PHA) lembut', benefit: 'Eksfoliasi ringan di permukaan kulit sekaligus berfungsi sebagai humektan antioksidan.', caution: 'Umumnya cocok bagi pemula eksfoliasi atau kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Lactobionic Acid', aliases: [], category: 'Eksfolian', fn: 'PHA turunan gula susu', benefit: 'Menghaluskan kulit secara lembut tanpa mudah memicu iritasi.', caution: 'Umumnya lembut untuk kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Citric Acid', aliases: [], category: 'Eksfolian', fn: 'Pengatur pH & AHA ringan', benefit: 'Menyeimbangkan pH produk agar sesuai dengan keasaman alami kulit.', caution: 'Dalam kadar kecil sebagai pengatur pH umumnya aman.', riskLevel: 'normal' },
+
+      // === RETINOID & ANTI-AGING ===
+      { name: 'Retinol', aliases: ['vitamin a'], category: 'Retinoid & Anti-Aging', fn: 'Retinoid pembaru sel kulit (Vitamin A)', benefit: 'Membantu mempercepat regenerasi sel kulit, menyamarkan garis halus, memperbaiki tekstur, dan merawat jerawat.', caution: 'Dapat memicu kemerahan/pengelupasan di awal pemakaian (retinisasi). Tidak dianjurkan untuk ibu hamil dan menyusui. Wajib gunakan tabir surya pagi hari.', riskLevel: 'caution' },
+      { name: 'Retinal', aliases: ['retinaldehyde'], category: 'Retinoid & Anti-Aging', fn: 'Retinoid generasi lanjutan', benefit: 'Bekerja lebih cepat daripada retinol untuk menghaluskan garis halus dan merawat tekstur kulit.', caution: 'Berpotensi mengiritasi kulit sensitif. Hindari penggunaan selama kehamilan dan menyusui.', riskLevel: 'caution' },
+      { name: 'Retinyl Palmitate', aliases: [], category: 'Retinoid & Anti-Aging', fn: 'Ester Vitamin A ringan', benefit: 'Memberikan efek antioksidan dan pembaruan kulit bertahap.', caution: 'Sebaiknya dihindari saat kehamilan dan menyusui.', riskLevel: 'caution' },
+      { name: 'Hydroxypinacolone Retinoate', aliases: ['granactive retinoid', 'hpr'], category: 'Retinoid & Anti-Aging', fn: 'Ester asam retinoat modern', benefit: 'Memberikan manfaat anti-aging retinoid dengan potensi iritasi yang lebih rendah.', caution: 'Tetap tidak disarankan untuk ibu hamil dan menyusui.', riskLevel: 'caution' },
+      { name: 'Adapalene', aliases: [], category: 'Retinoid & Anti-Aging', fn: 'Retinoid khusus jerawat', benefit: 'Membantu mencegah penyumbatan pori dan merawat jerawat.', caution: 'Dapat menyebabkan kulit kering dan iritasi awal. Hindari saat hamil dan konsultasikan dengan dokter.', riskLevel: 'caution' },
+      { name: 'Bakuchiol', aliases: [], category: 'Retinoid & Anti-Aging', fn: 'Alternatif nabati retinoid', benefit: 'Membantu memperbaiki elastisitas, garis halus, dan warna kulit tanpa efek iritasi khas retinoid.', caution: 'Umumnya dapat ditoleransi kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Adenosine', aliases: [], category: 'Retinoid & Anti-Aging', fn: 'Nukleosida penenang & anti-kerut', benefit: 'Membantu menghaluskan tampilan garis halus dan menenangkan kulit.', caution: 'Umumnya sangat aman.', riskLevel: 'normal' },
+      { name: 'Acetyl Hexapeptide-8', aliases: ['argireline'], category: 'Retinoid & Anti-Aging', fn: 'Peptida penghalus garis ekspresi', benefit: 'Membantu menjaga kekencangan dan kelembapan permukaan kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Palmitoyl Tripeptide-1', aliases: [], category: 'Retinoid & Anti-Aging', fn: 'Peptida sinyal pendukung kolagen', benefit: 'Mendukung elastisitas dan kekenyalan kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Copper Tripeptide-1', aliases: ['ghk-cu'], category: 'Retinoid & Anti-Aging', fn: 'Peptida tembaga pemulih kulit', benefit: 'Mendukung pemulihan skin barrier dan kekencangan kulit.', caution: 'Hindari pemakaian bersamaan langsung dengan Vitamin C murni atau asam kuat dalam satu waktu.', riskLevel: 'normal' },
+
+      // === PENCERAH ===
+      { name: 'Niacinamide', aliases: ['nicotinamide', 'vitamin b3'], category: 'Pencerah', fn: 'Vitamin B3 multifungsi', benefit: 'Membantu mencerahkan noda hitam, memperkuat skin barrier dengan merangsang sintesis ceramide, dan menyeimbangkan produksi minyak.', caution: 'Pada konsentrasi tinggi (>10%) dapat menimbulkan kemerahan hangat sementara pada sebagian kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Alpha-Arbutin', aliases: ['alpha arbutin'], category: 'Pencerah', fn: 'Agen pencerah penghambat tirosinase', benefit: 'Membantu menyamarkan noda hitam bekas jerawat dan meratakan warna kulit secara bertahap.', caution: 'Ibu hamil disarankan berkonsultasi dengan dokter sebelum penggunaan rutin.', riskLevel: 'caution' },
+      { name: 'Arbutin', aliases: ['beta-arbutin'], category: 'Pencerah', fn: 'Glikosida pencerah kulit', benefit: 'Membantu mengurangi tampilan hiperpigmentasi ringan.', caution: 'Gunakan sesuai petunjuk kemasan.', riskLevel: 'normal' },
+      { name: 'Tranexamic Acid', aliases: [], category: 'Pencerah', fn: 'Asam amino pencerah noda hitam', benefit: 'Membantu memudarkan bekas jerawat kehitaman (PIH) dan melasma ringan secara lembut.', caution: 'Umumnya ditoleransi dengan baik oleh kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Azelaic Acid', aliases: [], category: 'Pencerah', fn: 'Asam dikarboksilat pencerah & anti-jerawat', benefit: 'Membantu meredakan kemerahan, jerawat ringan, dan noda bekas jerawat.', caution: 'Dapat menimbulkan sensasi gatal ringan sementara saat awal aplikasi.', riskLevel: 'normal' },
+      { name: 'Kojic Acid', aliases: ['kojic dipalmitate'], category: 'Pencerah', fn: 'Agen pencerah fermentasi', benefit: 'Membantu menyamarkan bintik gelap dan warna kulit tidak merata.', caution: 'Pada sebagian kulit sensitif dapat memicu iritasi kontak jika digunakan terlalu sering.', riskLevel: 'caution' },
+      { name: 'Glycyrrhiza Glabra Root Extract', aliases: ['licorice root extract', 'ekstrak akar manis'], category: 'Pencerah', fn: 'Ekstrak botani pencerah & penenang', benefit: 'Mengandung glabridin yang membantu mencerahkan sekaligus menenangkan kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+
+      // === FILTER UV ===
+      { name: 'Zinc Oxide', aliases: [], category: 'Filter UV', fn: 'Filter UV fisik / mineral spektrum luas', benefit: 'Memantulkan dan menyerap sinar UVA serta UVB sekaligus menenangkan kulit.', caution: 'Umumnya sangat ramah bagi kulit sensitif, anak-anak, dan ibu hamil.', riskLevel: 'normal' },
+      { name: 'Titanium Dioxide', aliases: ['ci 77891'], category: 'Filter UV', fn: 'Filter UV fisik / mineral', benefit: 'Melindungi kulit dari paparan sinar UVB dan UVA pendek.', caution: 'Umumnya aman dan lembut bagi kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Ethylhexyl Methoxycinnamate', aliases: ['octinoxate'], category: 'Filter UV', fn: 'Filter UV kimiawi (UVB)', benefit: 'Menyerap radiasi sinar UVB dengan tekstur ringan tanpa whitecast.', caution: 'Sebagian pemilik kulit sangat sensitif atau ibu hamil memilih filter UV generasi baru/mineral.', riskLevel: 'caution' },
+      { name: 'Octocrylene', aliases: [], category: 'Filter UV', fn: 'Filter UV kimiawi & penstabil', benefit: 'Melindungi dari sinar UVB dan menstabilkan filter UV lainnya.', caution: 'Dapat memicu reaksi alergi kontak pada sebagian kecil individu yang sensitif.', riskLevel: 'caution' },
+      { name: 'Butyl Methoxydibenzoylmethane', aliases: ['avobenzone'], category: 'Filter UV', fn: 'Filter UV kimiawi (UVA)', benefit: 'Memberikan perlindungan spektrum luas terhadap sinar UVA.', caution: 'Pada kulit sekitar mata yang sangat sensitif terkadang terasa perih.', riskLevel: 'caution' },
+      { name: 'Homosalate', aliases: [], category: 'Filter UV', fn: 'Filter UV kimiawi (UVB)', benefit: 'Membantu menyerap sinar UVB pada sediaan tabir surya.', caution: 'Digunakan sesuai batas konsentrasi regulasi BPOM.', riskLevel: 'normal' },
+      { name: 'Ethylhexyl Salicylate', aliases: ['octisalate'], category: 'Filter UV', fn: 'Filter UV kimiawi (UVB)', benefit: 'Memperkuat perlindungan UVB dan membantu melarutkan filter UV lain.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine', aliases: ['tinosorb s', 'bemotrizinol'], category: 'Filter UV', fn: 'Filter UV spektrum luas generasi baru', benefit: 'Memberikan perlindungan UVA dan UVB yang sangat fotostabil serta lembut di kulit.', caution: 'Umumnya sangat ramah untuk kulit sensitif.', riskLevel: 'normal' },
+      { name: 'Diethylamino Hydroxybenzoyl Hexyl Benzoate', aliases: ['uvinul a plus'], category: 'Filter UV', fn: 'Filter UV kimiawi UVA generasi baru', benefit: 'Melindungi kulit dari sinar UVA dengan stabilitas tinggi.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Ethylhexyl Triazone', aliases: ['uvinul t 150'], category: 'Filter UV', fn: 'Filter UV kimiawi UVB generasi baru', benefit: 'Memberikan perlindungan UVB tinggi dengan rasa ringan di kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Benzophenone-3', aliases: ['oxybenzone'], category: 'Filter UV', fn: 'Filter UV kimiawi', benefit: 'Menyerap sinar UV dalam formulasi tabir surya.', caution: 'Dikenal cukup sering memicu sensitivitas pada kulit reaktif; banyak konsumen sensitif memilih opsi bebas oxybenzone.', riskLevel: 'caution' },
+
+      // === SURFAKTAN ===
+      { name: 'Cocamidopropyl Betaine', aliases: [], category: 'Surfaktan', fn: 'Surfaktan amfoterik lembut', benefit: 'Menghasilkan busa lembut untuk membersihkan kotoran tanpa membuat kulit terasa tertarik.', caution: 'Umumnya jauh lebih lembut dibanding sulfat.', riskLevel: 'normal' },
+      { name: 'Coco-Glucoside', aliases: [], category: 'Surfaktan', fn: 'Surfaktan non-ionik nabati', benefit: 'Membersihkan kulit dengan sangat lembut, cocok untuk pembersih wajah sensitif.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Decyl Glucoside', aliases: [], category: 'Surfaktan', fn: 'Surfaktan non-ionik lembut', benefit: 'Membersihkan minyak dan kotoran ringan tanpa merusak lipid barrier.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Sodium Cocoyl Isethionate', aliases: ['sci'], category: 'Surfaktan', fn: 'Surfaktan anionik lembut', benefit: 'Memberikan busa padat yang lembut dan menjaga kelembapan setelah mencuci muka.', caution: 'Umumnya ramah untuk kulit kering/sensitif.', riskLevel: 'normal' },
+      { name: 'Sodium Laureth Sulfate', aliases: ['sles'], category: 'Surfaktan', fn: 'Surfaktan pembersih berbusa', benefit: 'Efektif mengangkat minyak berlebih dan kotoran.', caution: 'Dapat terasa sedikit mengeringkan apabila digunakan pada kulit sangat kering atau sensitif.', riskLevel: 'caution' },
+      { name: 'Sodium Lauryl Sulfate', aliases: ['sls'], category: 'Surfaktan', fn: 'Surfaktan pembersih kuat', benefit: 'Daya bersih sangat kuat terhadap minyak.', caution: 'Berpotensi mengeringkan dan mengiritasi skin barrier pada kulit wajah yang sensitif.', riskLevel: 'caution' },
+      { name: 'Polysorbate 20', aliases: [], category: 'Surfaktan', fn: 'Pelarut & pengemulsi', benefit: 'Membantu menyatukan minyak esensial atau pewangi ke dalam formula berbasis air.', caution: 'Umumnya aman dalam kadar formulasi kosmetik.', riskLevel: 'normal' },
+      { name: 'Polysorbate 80', aliases: [], category: 'Surfaktan', fn: 'Pengemulsi', benefit: 'Membantu cleansing oil terbilas bersih dengan air.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'PEG-40 Hydrogenated Castor Oil', aliases: [], category: 'Surfaktan', fn: 'Pelarut & pengemulsi', benefit: 'Menjaga kejernihan formula berbasis air yang mengandung bahan larut minyak.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Glyceryl Stearate', aliases: [], category: 'Surfaktan', fn: 'Pengemulsi & emolien lembut', benefit: 'Menyatukan fase air dan minyak dalam krim sekaligus melembutkan kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+
+      // === PENGAWET ===
+      { name: 'Phenoxyethanol', aliases: [], category: 'Pengawet', fn: 'Pengawet spektrum luas', benefit: 'Melindungi produk dari pertumbuhan bakteri dan jamur agar tetap aman digunakan.', caution: 'Digunakan dalam batas regulasi maksimal 1%; pada kulit sangat sensitif terkadang menimbulkan rasa hangat singkat.', riskLevel: 'normal' },
+      { name: 'Ethylhexylglycerin', aliases: [], category: 'Pengawet', fn: 'Pendukung pengawet & kondisioner kulit', benefit: 'Meningkatkan efektivitas pengawet lembut sekaligus melembutkan kulit.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Sodium Benzoate', aliases: [], category: 'Pengawet', fn: 'Pengawet garam organik', benefit: 'Menjaga keamanan mikrobiologi produk berbasis air.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Potassium Sorbate', aliases: [], category: 'Pengawet', fn: 'Pengawet anti-jamur', benefit: 'Mencegah pertumbuhan kapang dan ragi dalam formulasi.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Chlorphenesin', aliases: [], category: 'Pengawet', fn: 'Pengawet kosmetik', benefit: 'Menjaga kestabilan dan kebersihan produk dari mikroorganisme.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Methylparaben', aliases: [], category: 'Pengawet', fn: 'Pengawet paraben rantai pendek', benefit: 'Efektif mencegah kontaminasi mikroba dengan risiko alergi kontak yang rendah.', caution: 'Aman digunakan sesuai batas konsentrasi yang ditetapkan BPOM RI.', riskLevel: 'normal' },
+      { name: 'Propylparaben', aliases: [], category: 'Pengawet', fn: 'Pengawet paraben', benefit: 'Melindungi sediaan emulsi dari pertumbuhan jamur dan bakteri.', caution: 'Aman sesuai batas kadar regulasi BPOM RI.', riskLevel: 'normal' },
+      { name: 'Disodium EDTA', aliases: ['tetrasodium edta'], category: 'Pengawet', fn: 'Agen pengkelat (Chelating agent)', benefit: 'Mengikat ion logam dalam air agar warna, bau, dan kestabilan formula tetap terjaga.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'DMDM Hydantoin', aliases: ['imidazolidinyl urea'], category: 'Pengawet', fn: 'Pengawet pelepas formaldehida', benefit: 'Mencegah pertumbuhan bakteri dalam produk bilas maupun krim.', caution: 'Dapat memicu reaksi alergi pada individu yang memiliki sensitivitas terhadap formaldehida.', riskLevel: 'caution' },
+      { name: 'Methylisothiazolinone', aliases: ['mit'], category: 'Pengawet', fn: 'Pengawet isotiazolinon', benefit: 'Pengawet antimikroba pada produk bilas.', caution: 'Dibatasi ketat hanya untuk produk bilas (rinse-off) karena berpotensi memicu dermatitis kontak alergi.', riskLevel: 'caution' },
+
+      // === PELARUT & TEKSTUR ===
+      { name: 'Aqua', aliases: ['water', 'purified water', 'air'], category: 'Pelarut & Tekstur', fn: 'Pelarut utama berbasis air', benefit: 'Melarutkan bahan-bahan yang larut air dan menjadi basis hidrasi produk.', caution: 'Aman untuk seluruh tipe kulit.', riskLevel: 'normal' },
+      { name: 'Alcohol Denat', aliases: ['alcohol', 'ethanol', 'sd alcohol 40-b'], category: 'Pelarut & Tekstur', fn: 'Pelarut cepat menguap & astringen', benefit: 'Memberikan tekstur sangat ringan, cepat meresap, dan membantu melarutkan bahan aktif tertentu.', caution: 'Dapat terasa mengeringkan atau perih apabila berada di urutan awal komposisi pada kulit kering atau sensitif.', riskLevel: 'caution' },
+      { name: 'Carbomer', aliases: [], category: 'Pelarut & Tekstur', fn: 'Polimer pembentuk gel', benefit: 'Menciptakan tekstur gel yang bening, ringan, dan tidak lengket.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Xanthan Gum', aliases: [], category: 'Pelarut & Tekstur', fn: 'Pengental polisakarida alami', benefit: 'Menstabilkan viskositas serum dan emulsi agar mudah diratakan.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Acrylates/C10-30 Alkyl Acrylate Crosspolymer', aliases: [], category: 'Pelarut & Tekstur', fn: 'Pengental & penstabil emulsi', benefit: 'Memberikan tekstur halus dan stabil pada gel maupun krim ringan.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Sodium Hydroxide', aliases: [], category: 'Pelarut & Tekstur', fn: 'Penyeimbang pH (pH adjuster)', benefit: 'Digunakan dalam jumlah sangat kecil untuk menyesuaikan pH produk agar nyaman di kulit.', caution: 'Aman dalam kadar penyeimbang pH produk jadi.', riskLevel: 'normal' },
+      { name: 'Triethanolamine', aliases: ['tea'], category: 'Pelarut & Tekstur', fn: 'Penyeimbang pH & penstabil', benefit: 'Menetralkan polimer pembentuk gel dan menyeimbangkan pH.', caution: 'Umumnya aman dalam batas regulasi kosmetik.', riskLevel: 'normal' },
+      { name: 'Silica', aliases: [], category: 'Pelarut & Tekstur', fn: 'Penyerap minyak & penghalus tekstur', benefit: 'Memberikan hasil akhir matte dan menyerap kilap berlebih.', caution: 'Umumnya aman.', riskLevel: 'normal' },
+      { name: 'Kaolin', aliases: [], category: 'Pelarut & Tekstur', fn: 'Mineral lempung lembut penyerap sebum', benefit: 'Membantu menyerap minyak berlebih dan membersihkan pori pada masker wajah.', caution: 'Umumnya lembut dibanding bentonite.', riskLevel: 'normal' },
+
+      // === PEWANGI & MINYAK ESENSIAL ===
+      { name: 'Parfum', aliases: ['fragrance', 'aroma'], category: 'Pewangi & Minyak Esensial', fn: 'Bahan pewangi kosmetik', benefit: 'Memberikan aroma menyenangkan pada produk.', caution: 'Salah satu pemicu paling umum iritasi atau alergi kontak pada pemilik kulit sensitif/eksim.', riskLevel: 'caution' },
+      { name: 'Linalool', aliases: [], category: 'Pewangi & Minyak Esensial', fn: 'Komponen aromatik pewangi', benefit: 'Memberikan aroma bunga/herbal segar.', caution: 'Termasuk alergen pewangi yang wajib dicantumkan; perlu diperhatikan bagi kulit sensitif.', riskLevel: 'caution' },
+      { name: 'Limonene', aliases: [], category: 'Pewangi & Minyak Esensial', fn: 'Komponen aromatik sitrus', benefit: 'Memberikan aroma segar jeruk/sitrus.', caution: 'Dapat memicu iritasi apabila teroksidasi pada kulit sensitif.', riskLevel: 'caution' },
+      { name: 'Citronellol', aliases: [], category: 'Pewangi & Minyak Esensial', fn: 'Komponen aromatik bunga', benefit: 'Memberikan aroma mawar/herbal.', caution: 'Alergen pewangi yang perlu diperhatikan pemilik kulit mudah alergi.', riskLevel: 'caution' },
+      { name: 'Geraniol', aliases: [], category: 'Pewangi & Minyak Esensial', fn: 'Komponen aromatik bunga', benefit: 'Memberikan aroma floral alami.', caution: 'Alergen pewangi bagi kulit sensitif.', riskLevel: 'caution' },
+      { name: 'Melaleuca Alternifolia Leaf Oil', aliases: ['tea tree oil'], category: 'Pewangi & Minyak Esensial', fn: 'Minyak esensial tea tree', benefit: 'Membantu merawat kulit berjerawat dengan sifat antibakteri alami.', caution: 'Minyak esensial murni dapat mengiritasi kulit sensitif bila konsentrasi tinggi.', riskLevel: 'caution' },
+      { name: 'Lavandula Angustifolia Oil', aliases: ['lavender oil'], category: 'Pewangi & Minyak Esensial', fn: 'Minyak esensial lavender', benefit: 'Memberikan aroma relaksasi alami.', caution: 'Mengandung komponen volatil yang dapat memicu sensitivitas pada kulit reaktif.', riskLevel: 'caution' },
+      { name: 'Mentha Piperita Oil', aliases: ['peppermint oil', 'menthol'], category: 'Pewangi & Minyak Esensial', fn: 'Minyak esensial peppermint / sensasi dingin', benefit: 'Memberikan sensasi sejuk menyegarkan.', caution: 'Dapat memicu rasa perih atau kemerahan pada kulit wajah yang sensitif.', riskLevel: 'caution' }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. SAFE CLIPBOARD & TOAST UTILITIES
+    // -------------------------------------------------------------------------
+    function showToast(message, variant = 'teal') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        teal: 'bg-[#0F5058] text-white border-teal-300/30',
+        safe: 'bg-[#15803D] text-white border-emerald-300/30',
+        warn: 'bg-[#D97706] text-white border-amber-200/30',
+        danger: 'bg-[#DC2626] text-white border-red-200/30'
+      };
+      el.className = `pointer-events-auto rounded-2xl px-4 py-3 text-xs font-semibold shadow-xl border ${styles[variant] || styles.teal} transition-all duration-300 opacity-0 translate-y-2`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      requestAnimationFrame(() => {
+        el.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3800);
+    }
+
+    async function copyToClipboard(text) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (err) {
+        // Fallback below
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. REAL DEVICE CAMERA CAPTURE ENGINE (GETUSERMEDIA + TORCH + SWITCH)
+    // -------------------------------------------------------------------------
+    async function startLiveCamera() {
+      const errBox = document.getElementById('camera-error-box');
+      errBox.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showCameraError(
+          'Browser Tidak Mendukung Kamera Langsung',
+          'Perangkat atau browser Anda tidak mendukung akses stream kamera langsung. Silakan gunakan tombol "Kamera Bawaan HP" atau "Unggah Foto Galeri".'
+        );
+        return;
+      }
+
+      stopLiveCamera();
+
+      try {
+        const constraints = {
+          audio: false,
+          video: {
+            facingMode: { ideal: appState.camera.facingMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          }
+        };
+
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        appState.camera.stream = stream;
+        appState.camera.torchOn = false;
+
+        const videoEl = document.getElementById('camera-video');
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        // Check torch capability on active video track
+        const track = stream.getVideoTracks()[0];
+        const torchBtn = document.getElementById('btn-toggle-torch');
+        if (track && typeof track.getCapabilities === 'function') {
+          const caps = track.getCapabilities();
+          if (caps && caps.torch) {
+            torchBtn.classList.remove('hidden');
+            document.getElementById('torch-label').textContent = 'Nyalakan Lampu Kilat';
+          } else {
+            torchBtn.classList.add('hidden');
+          }
+        } else {
+          torchBtn.classList.add('hidden');
+        }
+
+        document.getElementById('ocr-source-selector').classList.add('hidden');
+        document.getElementById('crop-studio-panel').classList.add('hidden');
+        document.getElementById('ocr-unreadable-panel').classList.add('hidden');
+        document.getElementById('live-camera-panel').classList.remove('hidden');
+      } catch (err) {
+        let title = 'Gagal Mengakses Kamera';
+        let desc = 'Terjadi kendala saat membuka kamera perangkat. Anda tetap dapat memfoto menggunakan "Kamera Bawaan HP" atau mengunggah foto dari galeri.';
+        if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+          title = 'Izin Kamera Ditolak';
+          desc = 'Izinkan akses kamera pada pengaturan browser Anda untuk memfoto kemasan langsung, atau gunakan tombol "Kamera Bawaan HP" / "Unggah Foto Galeri".';
+        } else if (err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+          title = 'Kamera Tidak Ditemukan';
+          desc = 'Perangkat ini tidak memiliki kamera yang aktif. Silakan unggah foto komposisi kemasan dari galeri.';
+        }
+        showCameraError(title, desc);
+      }
+    }
+
+    function showCameraError(title, desc) {
+      document.getElementById('camera-error-title').textContent = title;
+      document.getElementById('camera-error-desc').textContent = desc;
+      document.getElementById('camera-error-box').classList.remove('hidden');
+    }
+
+    function stopLiveCamera() {
+      if (appState.camera.stream) {
+        appState.camera.stream.getTracks().forEach(track => track.stop());
+        appState.camera.stream = null;
+      }
+      const videoEl = document.getElementById('camera-video');
+      if (videoEl) videoEl.srcObject = null;
+      document.getElementById('live-camera-panel').classList.add('hidden');
+      document.getElementById('ocr-source-selector').classList.remove('hidden');
+    }
+
+    async function switchCameraFacingMode() {
+      appState.camera.facingMode = appState.camera.facingMode === 'environment' ? 'user' : 'environment';
+      await startLiveCamera();
+    }
+
+    async function toggleCameraTorch() {
+      if (!appState.camera.stream) return;
+      const track = appState.camera.stream.getVideoTracks()[0];
+      if (!track || typeof track.applyConstraints !== 'function') return;
+
+      try {
+        const nextState = !appState.camera.torchOn;
+        await track.applyConstraints({ advanced: [{ torch: nextState }] });
+        appState.camera.torchOn = nextState;
+        document.getElementById('torch-label').textContent = nextState ? 'Matikan Lampu Kilat' : 'Nyalakan Lampu Kilat';
+      } catch (err) {
+        showToast('Lampu kilat tidak didukung pada kamera ini.', 'warn');
+      }
+    }
+
+    function capturePhotoFromCamera() {
+      const videoEl = document.getElementById('camera-video');
+      if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+        showToast('Kamera belum siap menangkap gambar. Tunggu sebentar dan coba lagi.', 'warn');
+        return;
+      }
+
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = videoEl.videoWidth;
+      snapCanvas.height = videoEl.videoHeight;
+      const ctx = snapCanvas.getContext('2d');
+      ctx.drawImage(videoEl, 0, 0, snapCanvas.width, snapCanvas.height);
+
+      const dataUrl = snapCanvas.toDataURL('image/jpeg', 0.95);
+      stopLiveCamera();
+      loadDataUrlIntoCropStudio(dataUrl);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. FILE UPLOAD, DRAG-AND-DROP & INTERACTIVE HTML5 CANVAS CROP/ZOOM STUDIO
+    // -------------------------------------------------------------------------
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.add('border-[#0F5058]', 'bg-[#E8F2E8]');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.remove('border-[#0F5058]', 'bg-[#E8F2E8]');
+    }
+
+    function handleFileDrop(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.remove('border-[#0F5058]', 'bg-[#E8F2E8]');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) processSelectedImageFile(file);
+    }
+
+    function handleImageFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (file) processSelectedImageFile(file);
+      e.target.value = '';
+    }
+
+    function processSelectedImageFile(file) {
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Format file tidak valid. Harap pilih file gambar (JPG, PNG, WEBP).', 'danger');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        loadDataUrlIntoCropStudio(ev.target.result);
+      };
+      reader.onerror = function() {
+        showToast('Gagal membaca file gambar. Silakan coba pilih ulang foto.', 'danger');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadDataUrlIntoCropStudio(dataUrl) {
+      const img = new Image();
+      img.onload = function() {
+        appState.cropper.sourceImage = img;
+        appState.cropper.rotation = 0;
+        appState.cropper.zoom = 1.0;
+        appState.cropper.box = { x: 0.06, y: 0.08, w: 0.88, h: 0.84 };
+
+        document.getElementById('zoom-slider').value = '1';
+        document.getElementById('zoom-value-label').textContent = '1.0x';
+
+        document.getElementById('ocr-source-selector').classList.add('hidden');
+        document.getElementById('live-camera-panel').classList.add('hidden');
+        document.getElementById('ocr-unreadable-panel').classList.add('hidden');
+        document.getElementById('crop-studio-panel').classList.remove('hidden');
+
+        renderInteractiveCropCanvas();
+      };
+      img.onerror = function() {
+        showToast('Gambar tidak dapat dimuat. Pastikan file gambar tidak rusak.', 'danger');
+      };
+      img.src = dataUrl;
+    }
+
+    function resetToSourceSelector() {
+      appState.cropper.sourceImage = null;
+      document.getElementById('crop-studio-panel').classList.add('hidden');
+      document.getElementById('ocr-unreadable-panel').classList.add('hidden');
+      document.getElementById('ocr-source-selector').classList.remove('hidden');
+    }
+
+    function returnToCropStudio() {
+      if (!appState.cropper.sourceImage) {
+        resetToSourceSelector();
+        return;
+      }
+      document.getElementById('ocr-unreadable-panel').classList.add('hidden');
+      document.getElementById('crop-studio-panel').classList.remove('hidden');
+      renderInteractiveCropCanvas();
+    }
+
+    function retryCapturePhoto() {
+      document.getElementById('ocr-unreadable-panel').classList.add('hidden');
+      startLiveCamera();
+    }
+
+    function rotateWorkspaceImage(deg) {
+      appState.cropper.rotation = (appState.cropper.rotation + deg + 360) % 360;
+      appState.cropper.box = { x: 0.06, y: 0.08, w: 0.88, h: 0.84 };
+      renderInteractiveCropCanvas();
+    }
+
+    function resetCropSelection() {
+      appState.cropper.box = { x: 0.06, y: 0.08, w: 0.88, h: 0.84 };
+      renderInteractiveCropCanvas();
+    }
+
+    function updateCanvasZoom(val) {
+      appState.cropper.zoom = parseFloat(val) || 1.0;
+      document.getElementById('zoom-value-label').textContent = appState.cropper.zoom.toFixed(1) + 'x';
+      renderInteractiveCropCanvas();
+    }
+
+    function getOrientedSourceCanvas() {
+      const img = appState.cropper.sourceImage;
+      const rot = appState.cropper.rotation;
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('2d');
+
+      if (rot === 90 || rot === 270) {
+        c.width = img.naturalHeight;
+        c.height = img.naturalWidth;
+      } else {
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+      }
+
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+      return c;
+    }
+
+    function renderInteractiveCropCanvas() {
+      const img = appState.cropper.sourceImage;
+      if (!img) return;
+
+      const oriented = getOrientedSourceCanvas();
+      const canvas = document.getElementById('crop-canvas');
+      const ctx = canvas.getContext('2d');
+
+      // Fit display width cleanly while applying zoom factor
+      const baseMaxWidth = Math.min(820, window.innerWidth - 64);
+      const scale = (baseMaxWidth / oriented.width) * appState.cropper.zoom;
+      canvas.width = Math.max(240, Math.round(oriented.width * scale));
+      canvas.height = Math.max(180, Math.round(oriented.height * scale));
+
+      // Draw photo
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(oriented, 0, 0, canvas.width, canvas.height);
+
+      // Draw darkened mask outside crop box
+      const b = appState.cropper.box;
+      const rx = b.x * canvas.width;
+      const ry = b.y * canvas.height;
+      const rw = b.w * canvas.width;
+      const rh = b.h * canvas.height;
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillRect(0, 0, canvas.width, ry);
+      ctx.fillRect(0, ry + rh, canvas.width, canvas.height - (ry + rh));
+      ctx.fillRect(0, ry, rx, rh);
+      ctx.fillRect(rx + rw, ry, canvas.width - (rx + rw), rh);
+
+      // Draw crisp border & rule-of-thirds grid inside crop area
+      ctx.strokeStyle = '#86EFAC';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(rx, ry, rw, rh);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(rx + rw / 3, ry);
+      ctx.lineTo(rx + rw / 3, ry + rh);
+      ctx.moveTo(rx + (2 * rw) / 3, ry);
+      ctx.lineTo(rx + (2 * rw) / 3, ry + rh);
+      ctx.moveTo(rx, ry + rh / 3);
+      ctx.lineTo(rx + rw, ry + rh / 3);
+      ctx.moveTo(rx, ry + (2 * rh) / 3);
+      ctx.lineTo(rx + rw, ry + (2 * rh) / 3);
+      ctx.stroke();
+
+      // Draw 4 corner drag handles
+      const handleSize = 14;
+      const corners = [
+        [rx, ry],
+        [rx + rw, ry],
+        [rx, ry + rh],
+        [rx + rw, ry + rh]
+      ];
+      ctx.fillStyle = '#0F5058';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
+      corners.forEach(([cx, cy]) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, handleSize / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+
+    // Bind Mouse & Touch events for interactive crop box manipulation
+    function initCropCanvasInteractions() {
+      const canvas = document.getElementById('crop-canvas');
+
+      function getNormalizedPos(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+        };
+      }
+
+      function onPointerDown(clientX, clientY) {
+        if (!appState.cropper.sourceImage) return;
+        const pos = getNormalizedPos(clientX, clientY);
+        const b = appState.cropper.box;
+        const tol = 0.055; // Generous handle hit radius for touchscreens
+
+        appState.cropper.dragStart = pos;
+        appState.cropper.boxStart = { ...b };
+
+        if (Math.hypot(pos.x - b.x, pos.y - b.y) < tol) {
+          appState.cropper.dragMode = 'nw';
+        } else if (Math.hypot(pos.x - (b.x + b.w), pos.y - b.y) < tol) {
+          appState.cropper.dragMode = 'ne';
+        } else if (Math.hypot(pos.x - b.x, pos.y - (b.y + b.h)) < tol) {
+          appState.cropper.dragMode = 'sw';
+        } else if (Math.hypot(pos.x - (b.x + b.w), pos.y - (b.y + b.h)) < tol) {
+          appState.cropper.dragMode = 'se';
+        } else if (pos.x >= b.x && pos.x <= b.x + b.w && pos.y >= b.y && pos.y <= b.y + b.h) {
+          appState.cropper.dragMode = 'move';
+        } else {
+          appState.cropper.dragMode = 'create';
+          appState.cropper.box = { x: pos.x, y: pos.y, w: 0.05, h: 0.05 };
+        }
+      }
+
+      function onPointerMove(clientX, clientY) {
+        if (!appState.cropper.dragMode) return;
+        const pos = getNormalizedPos(clientX, clientY);
+        const start = appState.cropper.dragStart;
+        const bs = appState.cropper.boxStart;
+        const mode = appState.cropper.dragMode;
+        const minSize = 0.06;
+
+        let nx = bs.x;
+        let ny = bs.y;
+        let nw = bs.w;
+        let nh = bs.h;
+
+        if (mode === 'move') {
+          const dx = pos.x - start.x;
+          const dy = pos.y - start.y;
+          nx = Math.max(0, Math.min(1 - bs.w, bs.x + dx));
+          ny = Math.max(0, Math.min(1 - bs.h, bs.y + dy));
+        } else if (mode === 'create') {
+          nx = Math.min(start.x, pos.x);
+          ny = Math.min(start.y, pos.y);
+          nw = Math.max(minSize, Math.abs(pos.x - start.x));
+          nh = Math.max(minSize, Math.abs(pos.y - start.y));
+        } else if (mode === 'nw') {
+          const right = bs.x + bs.w;
+          const bottom = bs.y + bs.h;
+          nx = Math.min(pos.x, right - minSize);
+          ny = Math.min(pos.y, bottom - minSize);
+          nw = right - nx;
+          nh = bottom - ny;
+        } else if (mode === 'ne') {
+          const bottom = bs.y + bs.h;
+          ny = Math.min(pos.y, bottom - minSize);
+          nw = Math.max(minSize, pos.x - bs.x);
+          nh = bottom - ny;
+        } else if (mode === 'sw') {
+          const right = bs.x + bs.w;
+          nx = Math.min(pos.x, right - minSize);
+          nw = right - nx;
+          nh = Math.max(minSize, pos.y - bs.y);
+        } else if (mode === 'se') {
+          nw = Math.max(minSize, pos.x - bs.x);
+          nh = Math.max(minSize, pos.y - bs.y);
+        }
+
+        // Clamp within [0, 1]
+        nw = Math.min(1 - nx, nw);
+        nh = Math.min(1 - ny, nh);
+        appState.cropper.box = { x: nx, y: ny, w: nw, h: nh };
+        renderInteractiveCropCanvas();
+      }
+
+      function onPointerUp() {
+        appState.cropper.dragMode = null;
+      }
+
+      canvas.addEventListener('mousedown', e => onPointerDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onPointerUp);
+
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length > 0) {
+          onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', e => {
+        if (appState.cropper.dragMode && e.touches.length > 0) {
+          e.preventDefault();
+          onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchend', onPointerUp);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. HIGH-PRECISION IMAGE PRE-PROCESSING & HYBRID REAL OCR ENGINE
+    // -------------------------------------------------------------------------
+    function buildEnhancedOcrImageDataUrl() {
+      const oriented = getOrientedSourceCanvas();
+      const b = appState.cropper.box;
+
+      const sx = Math.round(b.x * oriented.width);
+      const sy = Math.round(b.y * oriented.height);
+      const sw = Math.max(20, Math.round(b.w * oriented.width));
+      const sh = Math.max(20, Math.round(b.h * oriented.height));
+
+      const enhanceSmallText = document.getElementById('enhance-small-text-toggle').checked;
+      // Upscale 2x for tiny packaging typography (capped at 2200px max dimension)
+      let scaleFactor = enhanceSmallText ? 2.0 : 1.0;
+      const maxDim = Math.max(sw * scaleFactor, sh * scaleFactor);
+      if (maxDim > 2200) {
+        scaleFactor = 2200 / Math.max(sw, sh);
+      }
+
+      const outW = Math.round(sw * scaleFactor);
+      const outH = Math.round(sh * scaleFactor);
+
+      const procCanvas = document.createElement('canvas');
+      procCanvas.width = outW;
+      procCanvas.height = outH;
+      const ctx = procCanvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(oriented, sx, sy, sw, sh, 0, 0, outW, outH);
+
+      if (enhanceSmallText) {
+        try {
+          const imgData = ctx.getImageData(0, 0, outW, outH);
+          const data = imgData.data;
+          const totalPixels = outW * outH;
+          const gray = new Uint8Array(totalPixels);
+
+          // 1. Convert to luminance grayscale and build histogram
+          const hist = new Uint32Array(256);
+          for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+            const lum = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+            gray[p] = lum;
+            hist[lum]++;
+          }
+
+          // 2. Adaptive Contrast Stretching (3rd to 97th percentile)
+          let lowCut = 0;
+          let highCut = 255;
+          let cum = 0;
+          const lowTarget = totalPixels * 0.03;
+          const highTarget = totalPixels * 0.97;
+
+          for (let v = 0; v < 256; v++) {
+            cum += hist[v];
+            if (cum <= lowTarget) lowCut = v;
+            if (cum <= highTarget) highCut = v;
+          }
+          const range = Math.max(20, highCut - lowCut);
+
+          for (let p = 0; p < totalPixels; p++) {
+            let stretched = ((gray[p] - lowCut) * 255) / range;
+            stretched = Math.max(0, Math.min(255, stretched));
+            gray[p] = stretched;
+          }
+
+          // 3. Light 3x3 Unsharp Masking for crisp small letters
+          for (let y = 1; y < outH - 1; y++) {
+            for (let x = 1; x < outW - 1; x++) {
+              const idx = y * outW + x;
+              const center = gray[idx] * 5;
+              const neighbors = gray[idx - 1] + gray[idx + 1] + gray[idx - outW] + gray[idx + outW];
+              const sharp = Math.max(0, Math.min(255, center - neighbors));
+              const di = idx * 4;
+              data[di] = sharp;
+              data[di + 1] = sharp;
+              data[di + 2] = sharp;
+            }
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+        } catch (e) {
+          // Proceed with unmodified scaled canvas if pixel read fails
+        }
+      }
+
+      return procCanvas.toDataURL('image/jpeg', 0.92);
+    }
+
+    function updateOcrLoadingProgress(title, subtitle, stageLabel, pct) {
+      document.getElementById('ocr-loading-title').textContent = title;
+      document.getElementById('ocr-loading-subtitle').textContent = subtitle;
+      document.getElementById('ocr-stage-badge').textContent = stageLabel;
+      document.getElementById('ocr-progress-pct').textContent = `${pct}%`;
+      document.getElementById('ocr-progress-bar').style.width = `${pct}%`;
+    }
+
+    async function extractTextViaGeminiVision(base64Jpeg) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: 'Transkripsikan HANYA teks daftar komposisi (Ingredients) produk kosmetik yang benar-benar terlihat pada gambar ini. Pisahkan setiap nama bahan dengan tanda koma (,). JANGAN mengarang, menebak, atau menambahkan bahan yang tidak tertulis di gambar. Jika tidak ada tulisan komposisi/ingredients yang terbaca jelas pada gambar, balas persis dengan kata: TIDAK_TERBACA'
+              },
+              {
+                inlineData: {
+                  mimeType: 'image/jpeg',
+                  data: base64Jpeg
+                }
+              }
+            ]
+          }
+        ]
+      };
+
+      const delays = [1000, 2000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            return null;
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) return null;
+          return text.trim();
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          } else {
+            return null;
+          }
+        }
+      }
+      return null;
+    }
+
+    async function extractTextViaTesseract(imageDataUrl) {
+      if (typeof Tesseract === 'undefined' || !Tesseract.recognize) {
+        return null;
+      }
+      try {
+        const result = await Tesseract.recognize(imageDataUrl, 'eng', {
+          logger: m => {
+            if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+              const mappedPct = 20 + Math.round(m.progress * 45);
+              updateOcrLoadingProgress(
+                'Membaca komposisi produk...',
+                'Memindai karakter tulisan pada area kemasan yang dipilih.',
+                'Tahap 1/3 · Pemindaian Optik (OCR)',
+                mappedPct
+              );
+            }
+          }
+        });
+        return result && result.data && result.data.text ? result.data.text.trim() : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function executeRealOcrPipeline() {
+      if (!appState.cropper.sourceImage) {
+        showToast('Silakan ambil foto atau unggah gambar kemasan terlebih dahulu.', 'warn');
+        return;
+      }
+
+      document.getElementById('crop-studio-panel').classList.add('hidden');
+      document.getElementById('ocr-unreadable-panel').classList.add('hidden');
+      document.getElementById('ocr-loading-panel').classList.remove('hidden');
+
+      updateOcrLoadingProgress(
+        'Membaca komposisi produk...',
+        'Menyiapkan area potongan gambar dan menjalankan ekstraksi teks OCR.',
+        'Tahap 1/3 · Pembacaan Gambar',
+        18
+      );
+
+      // Build cropped & contrast-enhanced image
+      const processedDataUrl = buildEnhancedOcrImageDataUrl();
+      const base64Data = processedDataUrl.split(',')[1];
+
+      let rawExtractedText = '';
+      let usedEngineLabel = 'AI Vision OCR';
+
+      // 1. Try AI Vision OCR first
+      const visionText = await extractTextViaGeminiVision(base64Data);
+      if (visionText && visionText !== 'TIDAK_TERBACA') {
+        rawExtractedText = visionText;
+        usedEngineLabel = 'AI Vision OCR';
+      } else if (visionText === 'TIDAK_TERBACA') {
+        rawExtractedText = '';
+      } else {
+        // 2. Fallback to real browser-based Tesseract.js v5 OCR
+        usedEngineLabel = 'Tesseract OCR';
+        const tessText = await extractTextViaTesseract(processedDataUrl);
+        if (tessText) {
+          rawExtractedText = tessText;
+        }
+      }
+
+      // Stage 2: Post-OCR Cleaning & Correction
+      updateOcrLoadingProgress(
+        'Mengoreksi hasil pembacaan OCR...',
+        'Membersihkan header kemasan dan mencocokkan ejaan dengan standar INCI.',
+        'Tahap 2/3 · Normalisasi & Koreksi Ejaan',
+        72
+      );
+      await new Promise(r => setTimeout(r, 260));
+
+      const cleanedTokens = cleanAndTokenizeOcrText(rawExtractedText);
+
+      // Validate whether meaningful ingredient text was actually read
+      if (cleanedTokens.length === 0) {
+        document.getElementById('ocr-loading-panel').classList.add('hidden');
+        document.getElementById('ocr-unreadable-panel').classList.remove('hidden');
+        return;
+      }
+
+      // Stage 3: Ingredient Database Identification & Formulation Analysis
+      updateOcrLoadingProgress(
+        'Menganalisis ingredients...',
+        'Memetakan fungsi, manfaat potensial, dan catatan keamanan tiap bahan.',
+        'Tahap 3/3 · Analisis Formulasi INCI',
+        94
+      );
+      await new Promise(r => setTimeout(r, 260));
+
+      document.getElementById('ocr-loading-panel').classList.add('hidden');
+
+      const formattedText = cleanedTokens.join(', ');
+      const editorEl = document.getElementById('inci-text-editor');
+      editorEl.value = formattedText;
+      document.getElementById('manual-inci-card').classList.remove('hidden');
+
+      runIngredientDatabaseAnalysis(formattedText, usedEngineLabel);
+      showToast(`Berhasil membaca ${cleanedTokens.length} komposisi dari foto kemasan!`, 'safe');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. POST-OCR TEXT CLEANING, LEVENSHTEIN SPELLING CORRECTION & ANALYSIS
+    // -------------------------------------------------------------------------
+    function cleanAndTokenizeOcrText(rawText) {
+      if (!rawText) return [];
+
+      let text = String(rawText);
+
+      // Join hyphenated line breaks caused by narrow packaging columns
+      text = text.replace(/([a-zA-Z])-\s*\n\s*([a-zA-Z])/g, '$1$2');
+
+      // Strip common packaging header prefixes
+      text = text.replace(/^(?:active\s+ingredients?|other\s+ingredients?|ingredients?|komposisi|kandungan|bahan-bahan)\s*[:\-]?\s*/i, '');
+
+      // Remove May Contain / CI color index tails if noisy
+      text = text.replace(/\b(?:may\s+contain|dapat\s+mengandung)\s*[:\-]?.*$/is, '');
+
+      // Replace bullets and newlines with commas
+      text = text.replace(/[•·|;]+/g, ',').replace(/\r?\n+/g, ', ');
+
+      const rawParts = text.split(',');
+      const validTokens = [];
+
+      rawParts.forEach(part => {
+        let token = part.trim();
+        // Strip leading/trailing punctuation
+        token = token.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9)]+$/g, '').trim();
+
+        // Discard pure numbers, single characters, or obvious non-word noise
+        if (token.length < 2) return;
+        if (!/[a-zA-Z]{2,}/.test(token)) return;
+        if (/^(ingredients?|komposisi|kandungan|netto|bpom|exp|mfg)$/i.test(token)) return;
+
+        validTokens.push(token);
+      });
+
+      return validTokens;
+    }
+
+    function normalizeOcrConfusions(str) {
+      return str
+        .toLowerCase()
+        .replace(/\([^)]*\)/g, '')
+        .replace(/0/g, 'o')
+        .replace(/1/g, 'i')
+        .replace(/5/g, 's')
+        .replace(/8/g, 'b')
+        .replace(/rn/g, 'm')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function computeLevenshteinDistance(a, b) {
+      if (a === b) return 0;
+      const alen = a.length;
+      const blen = b.length;
+      if (alen === 0) return blen;
+      if (blen === 0) return alen;
+
+      const dp = Array.from({ length: alen + 1 }, () => new Array(blen + 1).fill(0));
+      for (let i = 0; i <= alen; i++) dp[i][0] = i;
+      for (let j = 0; j <= blen; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= alen; i++) {
+        for (let j = 1; j <= blen; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[alen][blen];
+    }
+
+    function matchIngredientInDatabase(rawToken) {
+      const cleaned = normalizeOcrConfusions(rawToken);
+      if (!cleaned) return null;
+
+      // 1. Exact match on canonical name or alias
+      for (const entry of INCI_DATABASE) {
+        if (entry.name.toLowerCase() === cleaned) {
+          return { entry, correctedFrom: null };
+        }
+        for (const alias of entry.aliases) {
+          if (alias.toLowerCase() === cleaned) {
+            return { entry, correctedFrom: rawToken.trim() };
+          }
+        }
+      }
+
+      // 2. Strict Fuzzy Match (Levenshtein distance <= 2 for words >= 6 chars)
+      if (cleaned.length >= 6) {
+        let bestMatch = null;
+        let bestDistance = 99;
+
+        for (const entry of INCI_DATABASE) {
+          const candidates = [entry.name.toLowerCase(), ...entry.aliases.map(a => a.toLowerCase())];
+          for (const cand of candidates) {
+            if (Math.abs(cand.length - cleaned.length) > 2) continue;
+            const dist = computeLevenshteinDistance(cleaned, cand);
+            const maxAllowed = cand.length >= 10 ? 2 : 1;
+            if (dist <= maxAllowed && dist < bestDistance) {
+              bestDistance = dist;
+              bestMatch = entry;
+            }
+          }
+        }
+
+        if (bestMatch) {
+          return { entry: bestMatch, correctedFrom: rawToken.trim() };
+        }
+      }
+
+      // 3. Do NOT fabricate: mark explicitly as Unidentified
+      return null;
+    }
+
+    function runIngredientDatabaseAnalysis(textInput, sourceLabel = 'Analisis INCI') {
+      const tokens = cleanAndTokenizeOcrText(textInput);
+      const resultsWrapper = document.getElementById('inci-results-wrapper');
+
+      if (tokens.length === 0) {
+        showToast('Masukkan minimal satu nama komposisi (ingredient) untuk dianalisis.', 'warn');
+        resultsWrapper.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('ocr-engine-source-tag').textContent = `Sumber Data: ${sourceLabel}`;
+
+      const analyzedItems = tokens.map((token, idx) => {
+        const match = matchIngredientInDatabase(token);
+        if (match) {
+          return {
+            order: idx + 1,
+            displayName: match.entry.name,
+            rawOcr: match.correctedFrom && match.correctedFrom.toLowerCase() !== match.entry.name.toLowerCase()
+              ? match.correctedFrom
+              : null,
+            identified: true,
+            category: match.entry.category,
+            fn: match.entry.fn,
+            benefit: match.entry.benefit,
+            caution: match.entry.caution,
+            riskLevel: match.entry.riskLevel
+          };
+        } else {
+          return {
+            order: idx + 1,
+            displayName: token,
+            rawOcr: null,
+            identified: false,
+            category: 'Belum Teridentifikasi',
+            fn: 'Belum teridentifikasi dalam database INCI',
+            benefit: 'Informasi fungsi spesifik bahan ini belum tersedia di database lokal.',
+            caution: 'Belum teridentifikasi — periksa kembali ejaan pada kemasan apabila merupakan hasil pemindaian kamera.',
+            riskLevel: 'unidentified'
+          };
+        }
+      });
+
+      appState.inciAnalysis.items = analyzedItems;
+      appState.inciAnalysis.activeCategoryFilter = 'Semua';
+
+      renderProductConclusion(analyzedItems);
+      renderAttentionAndInteractions(analyzedItems);
+      renderCategoryFilterAndDetails(analyzedItems);
+
+      resultsWrapper.classList.remove('hidden');
+      resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderProductConclusion(items) {
+      const total = items.length;
+      const identifiedCount = items.filter(i => i.identified).length;
+      const unidentifiedCount = total - identifiedCount;
+      const dangerItems = items.filter(i => i.riskLevel === 'danger');
+      const cautionItems = items.filter(i => i.riskLevel === 'caution');
+
+      const badgeEl = document.getElementById('conclusion-status-badge');
+      const countEl = document.getElementById('conclusion-count-badge');
+      const summaryEl = document.getElementById('product-conclusion-summary');
+      const metricsEl = document.getElementById('conclusion-metrics-grid');
+
+      countEl.textContent = `${identifiedCount}/${total} Bahan Teridentifikasi`;
+
+      // Determine dominant functional categories (excluding basic solvent)
+      const catFreq = {};
+      items.forEach(i => {
+        if (i.identified && i.category !== 'Pelarut & Tekstur' && i.category !== 'Pengawet') {
+          catFreq[i.category] = (catFreq[i.category] || 0) + 1;
+        }
+      });
+      const topCategories = Object.entries(catFreq)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([cat]) => cat);
+
+      const profileText = topCategories.length > 0
+        ? `Berdasarkan komposisi yang teridentifikasi, formulasi produk ini berfokus pada fungsi ${topCategories.join(', ')}.`
+        : `Formulasi didominasi oleh bahan dasar pelarut dan pendukung tekstur.`;
+
+      if (dangerItems.length > 0) {
+        badgeEl.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#DC2626] text-white';
+        badgeEl.textContent = `Terdeteksi ${dangerItems.length} Bahan Dilarang BPOM`;
+        summaryEl.textContent = `PERINGATAN: Terbaca zat yang dilarang beredar dalam kosmetik bebas oleh BPOM RI (${dangerItems.map(d => d.displayName).join(', ')}). Hentikan penggunaan dan verifikasi legalitas produk di CekBPOM.`;
+      } else if (cautionItems.length > 0) {
+        badgeEl.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#D97706] text-white';
+        badgeEl.textContent = `Teridentifikasi · ${cautionItems.length} Bahan Perlu Perhatian`;
+        summaryEl.textContent = `${profileText} Terdapat ${cautionItems.length} bahan aktif atau komponen yang memerlukan perhatian khusus terkait potensi sensitivitas, paparan sinar matahari, atau kondisi kehamilan/menyusui.`;
+      } else if (identifiedCount === 0) {
+        badgeEl.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold bg-slate-600 text-white';
+        badgeEl.textContent = 'Belum Teridentifikasi';
+        summaryEl.textContent = `Teks yang terbaca belum cocok dengan entri dalam database INCI. Anda dapat mengoreksi ejaan pada kotak teks komposisi di atas lalu menekan tombol "Analisis Daftar Komposisi".`;
+      } else {
+        badgeEl.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#15803D] text-white';
+        badgeEl.textContent = 'Formulasi Standar Teridentifikasi';
+        summaryEl.textContent = `${profileText} Tidak ditemukan bahan yang termasuk daftar larangan BPOM pada komposisi yang terbaca.`;
+      }
+
+      appState.inciAnalysis.lastSummary = summaryEl.textContent;
+
+      metricsEl.innerHTML = `
+        <div class="subtle-surface rounded-2xl p-3.5">
+          <div class="text-[11px] font-semibold opacity-75">Total Terbaca</div>
+          <div class="font-display font-extrabold text-lg text-[#0F5058] dark:text-[#56C4D1]">${total} Bahan</div>
+        </div>
+        <div class="subtle-surface rounded-2xl p-3.5">
+          <div class="text-[11px] font-semibold opacity-75">Teridentifikasi INCI</div>
+          <div class="font-display font-extrabold text-lg text-[#15803D]">${identifiedCount} Bahan</div>
+        </div>
+        <div class="subtle-surface rounded-2xl p-3.5">
+          <div class="text-[11px] font-semibold opacity-75">Perlu Perhatian</div>
+          <div class="font-display font-extrabold text-lg text-[#D97706]">${cautionItems.length + dangerItems.length} Bahan</div>
+        </div>
+        <div class="subtle-surface rounded-2xl p-3.5">
+          <div class="text-[11px] font-semibold opacity-75">Belum Teridentifikasi</div>
+          <div class="font-display font-extrabold text-lg opacity-80">${unidentifiedCount} Bahan</div>
+        </div>
+      `;
+    }
+
+    function renderAttentionAndInteractions(items) {
+      const interactionBox = document.getElementById('intra-interaction-box');
+      const attentionBox = document.getElementById('attention-ingredients-box');
+
+      const namesLower = items.map(i => i.displayName.toLowerCase());
+      const hasAha = namesLower.some(n => ['glycolic acid', 'lactic acid', 'mandelic acid'].includes(n));
+      const hasBha = namesLower.some(n => ['salicylic acid', 'betaine salicylate'].includes(n));
+      const hasRetinoid = namesLower.some(n => ['retinol', 'retinal', 'retinyl palmitate', 'hydroxypinacolone retinoate', 'adapalene', 'tretinoin'].includes(n));
+      const hasVitC = namesLower.some(n => ['ascorbic acid', '3-o-ethyl ascorbic acid', 'sodium ascorbyl phosphate', 'ascorbyl glucoside'].includes(n));
+
+      const interactions = [];
+      if ((hasAha || hasBha) && hasRetinoid) {
+        interactions.push({
+          title: 'Kombinasi Eksfolian (AHA/BHA) + Retinoid dalam Satu Formula',
+          desc: 'Formulasi menggabungkan agen eksfoliasi asam dengan turunan Vitamin A. Pada kulit sensitif atau pemula, kombinasi ini meningkatkan risiko kekeringan dan iritasi; gunakan secara bertahap dan perkuat hidrasi.'
+        });
+      }
+      if ((hasAha || hasBha) && hasVitC) {
+        interactions.push({
+          title: 'Kombinasi Asam Eksfoliasi (AHA/BHA) + Vitamin C',
+          desc: 'Keduanya bekerja pada pH rendah sehingga berpotensi menimbulkan sensasi perih pada kulit sensitif. Pastikan menggunakan tabir surya pada pagi hari.'
+        });
+      }
+      if (hasRetinoid && hasVitC) {
+        interactions.push({
+          title: 'Kombinasi Retinoid + Vitamin C',
+          desc: 'Kedua bahan aktif memiliki potensi stimulasi kulit tinggi; pantau toleransi kulit Anda selama minggu-minggu awal pemakaian.'
+        });
+      }
+
+      if (interactions.length > 0) {
+        interactionBox.innerHTML = interactions.map(inter => `
+          <div class="rounded-2xl p-4 bg-amber-500/10 border border-amber-500/35 text-xs space-y-1">
+            <div class="font-extrabold text-amber-900 dark:text-amber-200">⚡ Potensi Interaksi Bahan Aktif: ${escapeHtml(inter.title)}</div>
+            <p class="opacity-90 leading-relaxed">${escapeHtml(inter.desc)}</p>
+          </div>
+        `).join('');
+      } else {
+        interactionBox.innerHTML = `
+          <div class="rounded-2xl p-3.5 subtle-surface text-xs opacity-85">
+            Tidak ditemukan kombinasi bahan aktif bertabrakan di dalam daftar komposisi yang terbaca.
+          </div>
+        `;
+      }
+
+      const flagged = items.filter(i => i.riskLevel === 'danger' || i.riskLevel === 'caution');
+      if (flagged.length === 0) {
+        attentionBox.innerHTML = `
+          <div class="rounded-2xl p-3.5 bg-[#15803D]/10 border border-[#15803D]/25 text-xs text-[#15803D] font-semibold">
+            ✓ Tidak terdeteksi bahan dilarang BPOM maupun bahan iritan poten utama pada komposisi yang teridentifikasi.
+          </div>
+        `;
+      } else {
+        attentionBox.innerHTML = flagged.map(item => {
+          const isDanger = item.riskLevel === 'danger';
+          const cls = isDanger
+            ? 'bg-[#DC2626]/10 border-[#DC2626]/35 text-[#DC2626]'
+            : 'bg-[#D97706]/10 border-[#D97706]/35 text-amber-900 dark:text-amber-200';
+          return `
+            <div class="rounded-2xl p-4 border ${cls} text-xs space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold">${escapeHtml(item.displayName)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${isDanger ? 'bg-[#DC2626] text-white' : 'bg-[#D97706] text-white'}">
+                  ${isDanger ? 'DILARANG BPOM' : 'PERHATIAN'}
+                </span>
+              </div>
+              <p class="opacity-95 leading-relaxed">${escapeHtml(item.caution)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderCategoryFilterAndDetails(items) {
+      const filterBar = document.getElementById('category-filter-bar');
+      const categories = ['Semua'];
+      items.forEach(item => {
+        if (!categories.includes(item.category)) {
+          categories.push(item.category);
+        }
+      });
+
+      filterBar.innerHTML = categories.map(cat => {
+        const count = cat === 'Semua' ? items.length : items.filter(i => i.category === cat).length;
+        const active = appState.inciAnalysis.activeCategoryFilter === cat;
+        const btnCls = active
+          ? 'bg-[#0F5058] text-white font-bold'
+          : 'subtle-surface hover:border-[#0F5058] font-semibold';
+        return `
+          <button
+            type="button"
+            onclick="filterIngredientsByCategory('${escapeHtml(cat)}')"
+            class="px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition ${btnCls}"
+          >
+            ${escapeHtml(cat)} (${count})
+          </button>
+        `;
+      }).join('');
+
+      const activeCat = appState.inciAnalysis.activeCategoryFilter;
+      const visibleItems = activeCat === 'Semua'
+        ? items
+        : items.filter(i => i.category === activeCat);
+
+      const listEl = document.getElementById('detailed-ingredients-list');
+      listEl.innerHTML = visibleItems.map(item => {
+        let statusBadge = '';
+        if (!item.identified) {
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-500/20 text-slate-700 dark:text-slate-300 shrink-0">Belum teridentifikasi</span>';
+        } else if (item.riskLevel === 'danger') {
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-[#DC2626] text-white shrink-0">Dilarang BPOM</span>';
+        } else if (item.riskLevel === 'caution') {
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-[#D97706]/15 text-[#D97706] shrink-0">Perhatian</span>';
+        } else {
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-[#15803D]/15 text-[#15803D] shrink-0">Teridentifikasi</span>';
+        }
+
+        const ocrCorrectionNote = item.rawOcr
+          ? `<span class="text-[10px] font-mono opacity-65">(Teks OCR: "${escapeHtml(item.rawOcr)}")</span>`
+          : '';
+
+        return `
+          <div class="subtle-surface rounded-2xl p-4 space-y-2.5 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono text-[11px] font-bold opacity-60">#${item.order}</span>
+                  <span class="font-display font-bold text-sm">${escapeHtml(item.displayName)}</span>
+                  ${ocrCorrectionNote}
+                </div>
+                <div class="text-[11px] font-bold text-[#0F5058] dark:text-[#56C4D1] mt-0.5">
+                  Kategori: ${escapeHtml(item.category)} · ${escapeHtml(item.fn)}
+                </div>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="space-y-1 text-[11px] leading-relaxed">
+              <div><strong class="opacity-80">Manfaat Potensial:</strong> <span class="opacity-90">${escapeHtml(item.benefit)}</span></div>
+              <div><strong class="opacity-80">Perhatian:</strong> <span class="opacity-90">${escapeHtml(item.caution)}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterIngredientsByCategory(cat) {
+      appState.inciAnalysis.activeCategoryFilter = cat;
+      renderCategoryFilterAndDetails(appState.inciAnalysis.items);
+    }
+
+    function toggleManualInciDrawer(focusBox = false) {
+      const card = document.getElementById('manual-inci-card');
+      card.classList.remove('hidden');
+      document.getElementById('ocr-unreadable-panel').classList.add('hidden');
+      if (focusBox) {
+        const editor = document.getElementById('inci-text-editor');
+        editor.focus();
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function clearInciWorkspace() {
+      document.getElementById('inci-text-editor').value = '';
+      document.getElementById('analyzed-product-name-input').value = '';
+      document.getElementById('inci-results-wrapper').classList.add('hidden');
+      appState.inciAnalysis.items = [];
+    }
+
+    function saveAnalyzedInciProductToShelf() {
+      const items = appState.inciAnalysis.items;
+      if (!items || items.length === 0) return;
+
+      const customName = document.getElementById('analyzed-product-name-input').value.trim();
+      const title = customName || `Hasil Scan Komposisi (${items.slice(0, 3).map(i => i.displayName).join(', ')})`;
+
+      const hasDanger = items.some(i => i.riskLevel === 'danger');
+      const hasCaution = items.some(i => i.riskLevel === 'caution');
+      const status = hasDanger ? 'danger' : (hasCaution ? 'overclaim' : 'safe');
+
+      appState.shelf.unshift({
+        id: 'scan-' + Date.now(),
+        title,
+        nie: 'Audit Komposisi OCR',
+        platform: `${items.length} Bahan INCI`,
+        directUrl: '',
+        status,
+        savedAt: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+      });
+
+      persistShelf();
+      showToast(`"${title}" disimpan ke Rak Skincare Saya!`, 'safe');
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. TAB 2: MARKETPLACE LINK CONNECTOR TO CEKBPOM.POM.GO.ID
+    // -------------------------------------------------------------------------
+    function cleanMarketplaceTitle(rawTitle) {
+      if (!rawTitle) return '';
+      let t = rawTitle;
+      t = t.replace(/^Cek\s+/i, '');
+      t = t.replace(/\s+dengan harga Rp[\d.,]+.*$/i, '');
+      t = t.replace(/Dapatkan di Shopee sekarang!.*$/i, '');
+      t = t.replace(/https?:\/\/\S+/gi, '');
+      t = t.replace(/\[[^\]]*\]/g, ' ');
+      t = t.replace(/\((?:cod|promo|ori|original|bpom|ready|murah|gratis ongkir)[^)]*\)/gi, ' ');
+      t = t.replace(/[-_]+/g, ' ');
+      t = t.replace(/\bN[A-E]\d{11}\b/gi, ' ');
+
+      const promoWords = [
+        /\b100%\s*original\b/gi,
+        /\boriginal\b/gi,
+        /\bori\b/gi,
+        /\bbpom\b/gi,
+        /\bcod\b/gi,
+        /\bpromo\b/gi,
+        /\btermurah\b/gi,
+        /\bmurah\b/gi,
+        /\bgratis\s*ongkir\b/gi,
+        /\bready\s*stock\b/gi,
+        /\bbest\s*seller\b/gi,
+        /\bterlaris\b/gi,
+        /\bflash\s*sale\b/gi
+      ];
+      promoWords.forEach(rx => { t = t.replace(rx, ' '); });
+      t = t.replace(/\b\d+(?:[.,]\d+)?\s*(?:ml|gr|gram|g|oz)\b/gi, ' ');
+      t = t.replace(/[|•/]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+
+      if (t && (t === t.toLowerCase() || t === t.toUpperCase())) {
+        t = t.replace(/\b\w/g, ch => ch.toUpperCase());
+      }
+      return t;
+    }
+
+    function clearMarketplaceInput() {
+      document.getElementById('marketplace-link-input').value = '';
+      document.getElementById('marketplace-result-panel').classList.add('hidden');
+      document.getElementById('marketplace-empty-state').classList.remove('hidden');
+      document.getElementById('mp-cekbpom-guide').classList.add('hidden');
+    }
+
+    async function pasteFromClipboardToMarketplace() {
+      const inputEl = document.getElementById('marketplace-link-input');
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText && clipText.trim()) {
+            inputEl.value = clipText.trim();
+            parseMarketplaceInput(clipText.trim(), true);
+            return;
+          }
+        }
+      } catch (err) {
+        // Fallback focus
+      }
+      inputEl.focus();
+      showToast('Tempelkan tautan (Ctrl+V / Paste) pada kolom input di atas.', 'warn');
+    }
+
+    function parseMarketplaceInput(rawInput, notifyToast = false) {
+      const text = (rawInput || '').trim();
+      document.getElementById('mp-cekbpom-guide').classList.add('hidden');
+
+      if (!text) {
+        document.getElementById('marketplace-result-panel').classList.add('hidden');
+        document.getElementById('marketplace-empty-state').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('marketplace-empty-state').classList.add('hidden');
+      document.getElementById('marketplace-result-panel').classList.remove('hidden');
+
+      const urlMatch = text.match(/https?:\/\/[^\s]+/i);
+      const extractedUrl = urlMatch ? urlMatch[0] : '';
+      const lowerFull = text.toLowerCase();
+
+      let platform = 'Pencarian Langsung';
+      let platformColor = '#0F5058';
+      let isShortlink = false;
+
+      if (lowerFull.includes('shopee.co.id') || lowerFull.includes('shp.ee')) {
+        platform = 'Shopee';
+        platformColor = '#EE4D2D';
+        if (lowerFull.includes('id.shp.ee') || lowerFull.includes('shp.ee')) isShortlink = true;
+      } else if (lowerFull.includes('tokopedia.com') || lowerFull.includes('tokopedia.link')) {
+        platform = 'Tokopedia';
+        platformColor = '#03AC0E';
+        if (lowerFull.includes('tokopedia.link')) isShortlink = true;
+      } else if (lowerFull.includes('tiktok.com')) {
+        platform = 'TikTok Shop';
+        platformColor = '#111827';
+        if (lowerFull.includes('vt.tiktok.com') || lowerFull.includes('vm.tiktok.com')) isShortlink = true;
+      }
+
+      let shopId = '';
+      let itemId = '';
+      if (platform === 'Shopee' && extractedUrl) {
+        const iPattern = extractedUrl.match(/-i\.(\d+)\.(\d+)/i);
+        const prodPattern = extractedUrl.match(/\/product\/(\d+)\/(\d+)/i);
+        if (iPattern) {
+          shopId = iPattern[1];
+          itemId = iPattern[2];
+        } else if (prodPattern) {
+          shopId = prodPattern[1];
+          itemId = prodPattern[2];
+        }
+      }
+
+      const nieMatch = text.match(/\b(N[A-E]\d{11})\b/i);
+      const detectedNie = nieMatch ? nieMatch[1].toUpperCase() : '';
+
+      let rawTitleCandidate = '';
+      const textWithoutUrl = text.replace(/https?:\/\/[^\s]+/gi, '').trim();
+
+      if (textWithoutUrl.length > 2) {
+        rawTitleCandidate = textWithoutUrl;
+      } else if (extractedUrl) {
+        try {
+          const u = new URL(extractedUrl);
+          const segments = u.pathname.split('/').filter(Boolean);
+          if (platform === 'Shopee' && segments.length > 0 && segments[0].toLowerCase() !== 'product' && !isShortlink) {
+            rawTitleCandidate = decodeURIComponent(segments[segments.length - 1]).replace(/-i\.\d+\.\d+$/i, '');
+          } else if (platform === 'Tokopedia' && segments.length >= 2 && !isShortlink) {
+            rawTitleCandidate = decodeURIComponent(segments[1]);
+          } else if (platform === 'TikTok Shop') {
+            const qTitle = u.searchParams.get('title') || u.searchParams.get('product_name');
+            if (qTitle) rawTitleCandidate = decodeURIComponent(qTitle);
+          }
+        } catch (e) {
+          // Ignore malformed URL
+        }
+      }
+
+      const cleanName = cleanMarketplaceTitle(rawTitleCandidate);
+      const needsManualTitle = Boolean(extractedUrl && !cleanName && !detectedNie);
+
+      const corpus = `${cleanName} ${textWithoutUrl} ${extractedUrl}`.toLowerCase();
+      const flags = [];
+      let status = 'safe';
+
+      if (/etiket\s*biru/i.test(corpus)) {
+        flags.push({ type: 'danger', label: 'Indikasi Obat Racikan Etiket Biru' });
+        status = 'danger';
+      }
+      if (/racikan\s*(dokter|klinik|apotek)/i.test(corpus)) {
+        flags.push({ type: 'danger', label: 'Klaim Racikan Klinik Tanpa Izin Edar' });
+        status = 'danger';
+      }
+      if (/(tanpa\s*bpom|non\s*bpom|belum\s*bpom)/i.test(corpus)) {
+        flags.push({ type: 'danger', label: 'Tanpa Nomor Izin Edar BPOM' });
+        status = 'danger';
+      }
+      if (/(merkuri|mercury|hidrokuinon|hydroquinone|tretinoin|steroid)/i.test(corpus)) {
+        flags.push({ type: 'danger', label: 'Indikasi Bahan Dilarang BPOM' });
+        status = 'danger';
+      }
+      if (/putih\s*(permanen|instan|kilat|cepat)/i.test(corpus)) {
+        flags.push({ type: 'overclaim', label: 'Overclaim Putih Permanen/Instan' });
+        if (status !== 'danger') status = 'overclaim';
+      }
+      if (/(3\s*hari|48\s*jam|7\s*hari|semalam|dosis\s*tinggi)/i.test(corpus)) {
+        flags.push({ type: 'overclaim', label: 'Klaim Hasil Instan Berlebihan' });
+        if (status !== 'danger') status = 'overclaim';
+      }
+
+      if (status === 'safe' && !detectedNie) {
+        status = 'verify';
+      }
+
+      appState.marketplace = {
+        rawText: text,
+        platform,
+        platformColor,
+        directUrl: extractedUrl,
+        isShortlink,
+        needsManualTitle,
+        shopId,
+        itemId,
+        cleanName,
+        nie: detectedNie,
+        keywordMode: detectedNie ? 'nie' : 'name',
+        status,
+        flags
+      };
+
+      renderMarketplacePanel();
+
+      if (notifyToast) {
+        showToast('Tautan berhasil dianalisis! Klik tombol CekBPOM untuk verifikasi resmi.', 'teal');
+      }
+    }
+
+    function updateMarketplaceShortlinkTitle(val) {
+      const cleaned = cleanMarketplaceTitle(val);
+      appState.marketplace.cleanName = cleaned;
+      document.getElementById('mp-clean-keyword').value = cleaned;
+      document.getElementById('mp-clean-subtitle').innerHTML = cleaned
+        ? `Nama produk bersih: <strong>${escapeHtml(cleaned)}</strong>`
+        : '';
+    }
+
+    function setMarketplaceKeywordMode(mode) {
+      appState.marketplace.keywordMode = mode;
+      const kwEl = document.getElementById('mp-clean-keyword');
+      const btnNie = document.getElementById('mp-btn-nie');
+      const btnName = document.getElementById('mp-btn-name');
+
+      if (mode === 'nie' && appState.marketplace.nie) {
+        kwEl.value = appState.marketplace.nie;
+        btnNie.className = 'px-2.5 py-1 rounded-lg bg-[#0F5058] text-white transition';
+        btnName.className = 'px-2.5 py-1 rounded-lg card-surface transition';
+      } else {
+        kwEl.value = appState.marketplace.cleanName || appState.marketplace.nie || '';
+        btnName.className = 'px-2.5 py-1 rounded-lg bg-[#0F5058] text-white transition';
+        btnNie.className = 'px-2.5 py-1 rounded-lg card-surface transition';
+      }
+    }
+
+    function renderMarketplacePanel() {
+      const m = appState.marketplace;
+
+      const platBadge = document.getElementById('mp-platform-badge');
+      platBadge.textContent = m.platform;
+      platBadge.style.backgroundColor = m.platformColor;
+
+      const idBadge = document.getElementById('mp-id-badge');
+      if (m.shopId && m.itemId) {
+        idBadge.textContent = `Shop ID: ${m.shopId} · Item ID: ${m.itemId}`;
+      } else if (m.isShortlink) {
+        idBadge.textContent = `Short Link ${m.platform}`;
+      } else if (m.directUrl) {
+        idBadge.textContent = `Tautan ${m.platform}`;
+      } else {
+        idBadge.textContent = 'Pencarian Teks / NIE';
+      }
+
+      document.getElementById('mp-nie-badge').textContent = m.nie ? `NIE BPOM: ${m.nie}` : 'NIE BPOM: Tidak tercantum di link';
+
+      const shortBox = document.getElementById('mp-shortlink-helper');
+      if (m.needsManualTitle) {
+        shortBox.classList.remove('hidden');
+        document.getElementById('mp-shortlink-title-input').value = '';
+      } else {
+        shortBox.classList.add('hidden');
+      }
+
+      const kwToggle = document.getElementById('mp-keyword-toggle');
+      if (m.nie && m.cleanName) {
+        kwToggle.classList.remove('hidden');
+        setMarketplaceKeywordMode(m.keywordMode);
+      } else {
+        kwToggle.classList.add('hidden');
+        document.getElementById('mp-clean-keyword').value = m.nie || m.cleanName || '';
+      }
+
+      const subEl = document.getElementById('mp-clean-subtitle');
+      if (m.cleanName) {
+        subEl.innerHTML = `Nama produk bersih: <strong>${escapeHtml(m.cleanName)}</strong>`;
+      } else if (m.nie) {
+        subEl.innerHTML = `Nomor izin edar siap dicek: <strong>${escapeHtml(m.nie)}</strong>`;
+      } else {
+        subEl.innerHTML = `<em>Masukkan nama produk atau nomor NIE pada kolom di atas.</em>`;
+      }
+
+      document.getElementById('mp-open-store-label').textContent = m.directUrl
+        ? `Buka Halaman ${m.platform} ↗`
+        : 'Cari di Shopee ↗';
+
+      const card = document.getElementById('mp-audit-card');
+      const pill = document.getElementById('mp-audit-pill');
+      const title = document.getElementById('mp-audit-title');
+      const desc = document.getElementById('mp-audit-desc');
+      const flagsEl = document.getElementById('mp-audit-flags');
+
+      if (m.status === 'danger') {
+        card.className = 'rounded-2xl p-5 bg-[#DC2626]/10 border border-[#DC2626]/35 space-y-3';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#DC2626] text-white';
+        pill.textContent = '✕ Indikasi Melanggar Regulasi BPOM';
+        title.textContent = 'Peringatan Tinggi: Ditemukan Indikasi Produk Ilegal';
+        desc.textContent = 'Terdapat kata kunci berisiko tinggi (seperti Etiket Biru, racikan klinik tanpa izin edar, atau bahan dilarang BPOM). Obat racikan etiket biru dilarang dijual bebas di e-commerce.';
+      } else if (m.status === 'overclaim') {
+        card.className = 'rounded-2xl p-5 bg-[#D97706]/10 border border-[#D97706]/35 space-y-3';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#D97706] text-white';
+        pill.textContent = '⚠ Waspada Klaim Berlebih';
+        title.textContent = 'Judul Memuat Klaim Hasil Instan Tidak Wajar';
+        desc.textContent = 'Pastikan produk benar-benar memiliki notifikasi kosmetik BPOM resmi di cekbpom.pom.go.id sebelum melakukan pembelian.';
+      } else if (m.status === 'verify') {
+        card.className = 'rounded-2xl p-5 bg-[#0F5058]/10 border border-[#0F5058]/30 space-y-3';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#0F5058] text-white';
+        pill.textContent = 'ℹ Lanjutkan Cek NIE BPOM';
+        title.textContent = 'Verifikasi Nomor Izin Edar pada Portal CekBPOM';
+        desc.textContent = 'Nomor NIE belum tercantum di teks tautan. Klik tombol CekBPOM untuk memastikan produk terdaftar atas nama merek dan produsen yang sesuai.';
+      } else {
+        card.className = 'rounded-2xl p-5 bg-[#15803D]/10 border border-[#15803D]/30 space-y-3';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#15803D] text-white';
+        pill.textContent = '✓ Klaim Wajar · Siap CekBPOM';
+        title.textContent = 'Format Nomor NIE Terdeteksi & Klaim Wajar';
+        desc.textContent = 'Klik tombol di samping untuk mencocokkan nama produk dan pemilik izin edar secara langsung pada database resmi BPOM RI.';
+      }
+
+      flagsEl.innerHTML = m.flags.map(f => {
+        const cls = f.type === 'danger' ? 'bg-[#DC2626]/15 text-[#DC2626]' : 'bg-[#D97706]/15 text-[#D97706]';
+        return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${cls}">${escapeHtml(f.label)}</span>`;
+      }).join('');
+    }
+
+    async function copyMarketplaceKeyword() {
+      const kw = document.getElementById('mp-clean-keyword').value.trim();
+      if (!kw) {
+        showToast('Masukkan kata kunci atau Nomor NIE terlebih dahulu.', 'warn');
+        return;
+      }
+      await copyToClipboard(kw);
+      showToast(`"${kw}" disalin ke clipboard!`, 'safe');
+    }
+
+    async function connectToOfficialCekBpom(directKw = null) {
+      const kw = (directKw || document.getElementById('mp-clean-keyword').value || '').trim();
+      if (!kw) {
+        showToast('Masukkan nama produk atau nomor NIE terlebih dahulu.', 'warn');
+        return;
+      }
+      await copyToClipboard(kw);
+      const guide = document.getElementById('mp-cekbpom-guide');
+      if (guide) guide.classList.remove('hidden');
+      showToast(`"${kw}" disalin! Membuka portal resmi CekBPOM RI...`, 'safe');
+      window.open('https://cekbpom.pom.go.id/', '_blank', 'noopener,noreferrer');
+    }
+
+    function openMarketplaceTarget() {
+      const m = appState.marketplace;
+      if (m.directUrl) {
+        window.open(m.directUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const kw = (document.getElementById('mp-clean-keyword').value || m.cleanName || m.nie || '').trim();
+      if (!kw) {
+        showToast('Masukkan nama produk untuk mencari di Shopee.', 'warn');
+        return;
+      }
+      window.open(`https://shopee.co.id/search?keyword=${encodeURIComponent(kw)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function saveMarketplaceProductToShelf() {
+      const m = appState.marketplace;
+      const kw = document.getElementById('mp-clean-keyword').value.trim();
+      const title = m.cleanName || kw || 'Produk Marketplace';
+      const nie = m.nie || (/^N[A-E]\d{11}$/i.test(kw) ? kw.toUpperCase() : 'Perlu Cek NIE');
+
+      appState.shelf.unshift({
+        id: 'mp-' + Date.now(),
+        title,
+        nie,
+        platform: m.platform,
+        directUrl: m.directUrl,
+        status: m.status,
+        savedAt: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+      });
+      persistShelf();
+      showToast(`"${title}" disimpan ke Rak Skincare Saya!`, 'safe');
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. TAB 3: BPOM NIE DECODER CALCULATOR
+    // -------------------------------------------------------------------------
+    function decodeNieStructure(rawCode) {
+      const code = (rawCode || '').trim().toUpperCase();
+      const statusEl = document.getElementById('nie-decoder-status');
+      const gridEl = document.getElementById('nie-segments-grid');
+
+      if (!code) {
+        statusEl.className = 'rounded-2xl p-4 subtle-surface text-xs opacity-85';
+        statusEl.textContent = 'Masukkan kode izin edar yang tertera pada kemasan untuk melihat rincian tiap segmen angkanya.';
+        gridEl.innerHTML = '';
+        return;
+      }
+
+      const cosmeticMatch = code.match(/^(N[A-E])(\d{2})(\d{2})(\d{2})(\d{5})$/);
+      const foodMatch = code.match(/^(MD|ML)(\d{12})$/);
+      const drugMatch = code.match(/^(DKL|GKL|DBL|DTL)(\d{12})$/);
+
+      if (foodMatch) {
+        statusEl.className = 'rounded-2xl p-4 bg-[#D97706]/10 border border-[#D97706]/35 text-xs font-bold text-[#D97706]';
+        statusEl.textContent = `⚠ Kode ${foodMatch[1]} adalah Nomor Izin Edar Pangan Olahan (Makanan/Minuman), BUKAN sediaan kosmetik kulit.`;
+        gridEl.innerHTML = '';
+        return;
+      }
+
+      if (drugMatch) {
+        statusEl.className = 'rounded-2xl p-4 bg-[#DC2626]/10 border border-[#DC2626]/35 text-xs font-bold text-[#DC2626]';
+        statusEl.textContent = `⚠ Kode ${drugMatch[1]} adalah Nomor Registrasi Obat (bukan kosmetik perawatan harian).`;
+        gridEl.innerHTML = '';
+        return;
+      }
+
+      if (!cosmeticMatch) {
+        statusEl.className = 'rounded-2xl p-4 bg-[#DC2626]/10 border border-[#DC2626]/35 text-xs font-bold text-[#DC2626]';
+        statusEl.textContent = '✕ Format Tidak Valid: Nomor notifikasi kosmetik BPOM wajib diawali NA/NB/NC/ND/NE diikuti tepat 11 digit angka (total 13 karakter).';
+        gridEl.innerHTML = '';
+        return;
+      }
+
+      const [, regionCode, countryCode, yearCode, catCode, serialCode] = cosmeticMatch;
+      const regionMap = {
+        NA: 'Asia (Indonesia, Korea, Jepang, dll.)',
+        NB: 'Australia',
+        NC: 'Eropa',
+        ND: 'Afrika',
+        NE: 'Amerika'
+      };
+      const countryMap = {
+        '18': 'Indonesia',
+        '26': 'Korea Selatan',
+        '22': 'Jepang',
+        '14': 'Prancis',
+        '53': 'Amerika Serikat'
+      };
+      const categoryMap = {
+        '01': 'Sediaan Perawatan Kulit (Krim, Gel, Serum, Lotion)',
+        '06': 'Sediaan Perawatan Rambut',
+        '10': 'Sediaan Mandi',
+        '12': 'Sediaan Rias Wajah & Pembersih',
+        '13': 'Sediaan Rias Mata / Bibir',
+        '17': 'Sediaan Tabir Surya (Sunscreen)'
+      };
+
+      const yearNum = 2000 + parseInt(yearCode, 10);
+      const validUntil = yearNum + 3;
+
+      statusEl.className = 'rounded-2xl p-4 bg-[#15803D]/10 border border-[#15803D]/30 text-xs font-bold text-[#15803D]';
+      statusEl.textContent = `✓ Format Valid: Kosmetika Notifikasi ${regionMap[regionCode]} · Estimasi Masa Berlaku Notifikasi 3 Tahun (s.d. ${validUntil}).`;
+
+      const segments = [
+        { code: regionCode, label: 'Kode Benua', detail: regionMap[regionCode] },
+        { code: countryCode, label: 'Kode Negara', detail: countryMap[countryCode] || `Kode Negara Registrasi (${countryCode})` },
+        { code: yearCode, label: 'Tahun Terbit', detail: `Tahun ${yearNum} (s.d. ${validUntil})` },
+        { code: catCode, label: 'Kategori Produk', detail: categoryMap[catCode] || `Kategori Sediaan Kosmetik (${catCode})` },
+        { code: serialCode, label: 'Nomor Urut', detail: `Nomor Urut Registrasi #${serialCode}` }
+      ];
+
+      gridEl.innerHTML = segments.map(seg => `
+        <div class="mint-surface rounded-2xl p-4 space-y-1.5">
+          <div class="font-mono font-extrabold text-xl text-[#0F5058] dark:text-[#56C4D1]">${escapeHtml(seg.code)}</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#78A878]">${escapeHtml(seg.label)}</div>
+          <p class="text-xs opacity-90 leading-snug">${escapeHtml(seg.detail)}</p>
+        </div>
+      `).join('');
+    }
+
+    function verifyNieFromDecoder() {
+      const code = document.getElementById('nie-decoder-field').value.trim().toUpperCase();
+      if (!code) {
+        showToast('Masukkan kode NIE BPOM terlebih dahulu.', 'warn');
+        document.getElementById('nie-decoder-field').focus();
+        return;
+      }
+      connectToOfficialCekBpom(code);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. TAB 4: PERSONAL SHELF (LOCALSTORAGE) & OFFICIAL COMPLAINT GENERATOR
+    // -------------------------------------------------------------------------
+    function loadShelf() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) appState.shelf = parsed;
+        }
+      } catch (e) {
+        appState.shelf = [];
+      }
+      renderShelf();
+    }
+
+    function persistShelf() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.shelf));
+      } catch (e) {
+        // Ignore storage error
+      }
+      renderShelf();
+    }
+
+    function removeShelfItem(id) {
+      appState.shelf = appState.shelf.filter(item => item.id !== id);
+      persistShelf();
+      showToast('Produk dihapus dari Rak Skincare Saya.', 'teal');
+    }
+
+    function renderShelf() {
+      const count = appState.shelf.length;
+      document.getElementById('header-shelf-badge').textContent = count;
+      document.getElementById('shelf-total-pill').textContent = `${count} Produk`;
+
+      const container = document.getElementById('personal-shelf-container');
+      if (count === 0) {
+        container.innerHTML = `
+          <div class="subtle-surface rounded-2xl p-6 text-center space-y-2 text-xs">
+            <div class="font-bold text-sm">Belum Ada Produk Tersimpan</div>
+            <p class="opacity-75 leading-relaxed">
+              Hasil analisis komposisi foto kemasan atau tautan marketplace yang Anda simpan akan muncul di sini.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.shelf.map(item => {
+        const statusBadge = {
+          safe: '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#15803D]/15 text-[#15803D]">Teridentifikasi</span>',
+          verify: '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#0F5058]/15 text-[#0F5058] dark:text-[#56C4D1]">Cek NIE</span>',
+          overclaim: '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#D97706]/15 text-[#D97706]">Perhatian</span>',
+          danger: '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#DC2626]/15 text-[#DC2626]">Peringatan</span>'
+        }[item.status] || '';
+
+        const bpomQuery = item.nie.startsWith('N') ? item.nie : item.title;
+
+        return `
+          <div class="subtle-surface rounded-2xl p-4 space-y-3 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${statusBadge}
+                  <span class="text-[11px] opacity-70">${escapeHtml(item.platform)} · ${escapeHtml(item.savedAt)}</span>
+                </div>
+                <div class="font-display font-bold text-sm leading-snug">${escapeHtml(item.title)}</div>
+                <div class="font-mono text-[11px] font-semibold text-[#0F5058] dark:text-[#56C4D1]">${escapeHtml(item.nie)}</div>
+              </div>
+
+              <button
+                type="button"
+                onclick="removeShelfItem('${item.id}')"
+                class="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-xs opacity-60 hover:opacity-100"
+                title="Hapus"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-[#DCE5DC] dark:border-[#254045]">
+              <button
+                type="button"
+                onclick="connectToOfficialCekBpom('${escapeHtml(bpomQuery)}')"
+                class="flex-1 py-2 px-3 rounded-xl bg-[#0F5058] hover:bg-[#0A3B41] text-white font-bold text-[11px] transition"
+              >
+                Verifikasi di CekBPOM ↗
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function generateOfficialComplaint(event) {
+      event.preventDefault();
+      const platform = document.getElementById('rep-platform').value;
+      const category = document.getElementById('rep-category').value;
+      const product = document.getElementById('rep-product').value.trim();
+      const url = document.getElementById('rep-url').value.trim();
+      const detail = document.getElementById('rep-detail').value.trim();
+
+      const ticketCode = `ADUAN-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      const reportBody = [
+        `LAPORAN PENGADUAN KONSUMEN KOSMETIKA & OBAT`,
+        `Nomor Referensi : ${ticketCode}`,
+        `Tanggal Laporan : ${todayStr}`,
+        `Platform Jual   : ${platform}`,
+        `Jenis Dugaan    : ${category}`,
+        `Produk & Toko   : ${product}`,
+        `Tautan Penjual  : ${url}`,
+        `Uraian Temuan   : ${detail}`,
+        ``,
+        `Mohon tindak lanjut pengawasan serta penurunan tautan produk melanggar oleh BPOM RI dan pengelola platform terkait demi perlindungan kesehatan konsumen.`
+      ].join('\n');
+
+      document.getElementById('generated-ticket-code').textContent = ticketCode;
+      document.getElementById('generated-report-text').value = reportBody;
+      document.getElementById('generated-report-wrapper').classList.remove('hidden');
+
+      showToast('Format pengaduan resmi berhasil disusun!', 'safe');
+    }
+
+    async function copyGeneratedReport() {
+      const txt = document.getElementById('generated-report-text').value;
+      await copyToClipboard(txt);
+      showToast('Teks aduan resmi disalin ke clipboard!', 'safe');
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. NAVIGATION, THEME & HTML ESCAPE HELPERS
+    // -------------------------------------------------------------------------
+    function switchTab(tabId) {
+      if (tabId !== 'tab-komposisi' && appState.camera.stream) {
+        stopLiveCamera();
+      }
+
+      appState.activeTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-[#0F5058] text-white shadow-sm transition';
+        } else {
+          btn.className = 'nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap card-surface opacity-85 hover:opacity-100 transition';
+        }
+      });
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', appState.theme);
+      document.getElementById('icon-moon').classList.toggle('hidden', appState.theme === 'dark');
+      document.getElementById('icon-sun').classList.toggle('hidden', appState.theme === 'light');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. INITIALIZE ON PAGE LOAD (CLEAN, READY FOR REAL USE)
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initCropCanvasInteractions();
+      loadShelf();
+    });
+  </script>
+</body>
+</html>
